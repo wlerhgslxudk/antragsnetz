@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="token" content="__TOKEN__">
+<title>Antragsnetz</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Antragsnetz</h1>
+  <span class="sub">Überblick über eine Antragsgrün-Veranstaltung</span>
+  <button id="quit" class="ghost">Beenden</button>
+</header>
+
+<main>
+  <form id="start">
+    <label for="url">Link zur Veranstaltung</label>
+    <div class="row">
+      <input id="url" type="url" required placeholder="https://antraege.gruene.de/52bdk" autocomplete="off">
+      <button type="submit">Auswerten</button>
+    </div>
+    <p class="hint">Es wird immer nur diese eine Veranstaltung gelesen. Alle Daten bleiben im Arbeitsspeicher
+      dieses Rechners und sind nach dem Beenden weg.</p>
+  </form>
+
+  <section id="progress" hidden>
+    <p id="progress-text"></p>
+    <progress id="progress-bar" max="1" value="0"></progress>
+  </section>
+
+  <p id="error" class="error" hidden></p>
+
+  <section id="result" hidden>
+    <nav class="tabs">
+      <button class="tab active" data-tab="overview">Überblick</button>
+      <button class="tab" disabled title="folgt">Netzwerk</button>
+      <button class="tab" disabled title="folgt">Regionen</button>
+    </nav>
+
+    <div id="overview" class="panel">
+      <h2><a id="event" target="_blank" rel="noopener noreferrer"></a></h2>
+      <div id="cards" class="cards"></div>
+      <p id="skipped" class="hint"></p>
+
+      <div class="grid">
+        <div><h3>Meiste eigene Anträge und ÄA</h3><ol id="top-initiators" class="ranking"></ol></div>
+        <div><h3>Meiste Unterstützungen</h3><ol id="top-supporters" class="ranking"></ol></div>
+        <div><h3>Anträge mit den meisten ÄA</h3><ol id="top-motions" class="ranking"></ol></div>
+      </div>
+
+      <h3>Alle Einträge</h3>
+      <input id="filter" type="search" placeholder="Filtern nach Kürzel, Titel oder Name">
+      <table>
+        <thead><tr><th>Kürzel</th><th>Titel</th><th>Antragsteller*innen</th><th class="num">Unterstützende</th></tr></thead>
+        <tbody id="entries"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Datenschutz:</strong> Antragsnetz liest nur öffentlich sichtbare Angaben der eingegebenen Veranstaltung
+    (Titel, Antragsteller*innen, Unterstützende). Es verknüpft keine Veranstaltungen, schätzt kein Geschlecht und
+    speichert nichts. Wer das Tool benutzt, ist für die eigene Auswertung selbst verantwortlich.</p>
+  <p>Inoffiziell, nicht verbunden mit Antragsgrün. Lizenz AGPL-3.0.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
