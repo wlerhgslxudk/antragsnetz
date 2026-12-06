@@ -11,6 +11,7 @@ import csv
 import difflib
 import re
 from collections import defaultdict
+from functools import cache
 
 from scrape import resource
 
@@ -83,7 +84,7 @@ class Regions:
         self.gemeinden = defaultdict(set)
         for g in read_csv(GEO / "gemeinden.csv"):
             self.gemeinden[key(g["name"])].add(g["kreis"])
-        self.fixes = {r["text"]: r for r in read_csv(CORRECTIONS)} if CORRECTIONS.exists() else {}
+        self.fixes = {r["text"]: r for r in read_csv(CORRECTIONS)}
 
     def district(self, n: str) -> tuple[str, str]:
         """(ags, how) for a district name: exact, with -Land/-Stadt, bare city name, or unique prefix/part."""
@@ -153,9 +154,15 @@ class Regions:
         return ("", land, "nur Land") if land else ("", "", "unklar")
 
 
+@cache
+def regions_data() -> Regions:
+    """Loaded once; app.py calls it at start so a broken bundle fails at once, not after a long run."""
+    return Regions()
+
+
 def assign(data: dict) -> dict:
     """Adds kreis (index into data['kreise'] or None), land and regQ to every person; bodies get none."""
-    regions = Regions()
+    regions = regions_data()
     index = {k["ags"]: i for i, k in enumerate(regions.kreise)}
     cache = {}
     for a in data["actors"]:

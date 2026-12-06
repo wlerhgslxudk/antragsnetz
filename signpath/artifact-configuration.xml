@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reference copy of the artifact configuration to enter in the SignPath project (signed: the one-file
+     Windows program; product name and version are set by tools/version_file.py and required by SignPath). -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <pe-file path="antragsnetz-windows.exe" product-name="Antragsnetz">
+    <authenticode-sign/>
+  </pe-file>
+</artifact-configuration>

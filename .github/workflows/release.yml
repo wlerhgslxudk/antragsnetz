@@ -1,7 +1,10 @@
 name: release
 
-# Builds the one-file programs for Windows and macOS when a version tag (v*) is pushed
-# and attaches them to the GitHub release. Users need no Python.
+# Builds the one-file programs for Windows and macOS, tests that they start, and attaches them to the
+# GitHub release when a version tag (v*) is pushed. Users need no Python.
+# Windows signing via SignPath runs only once the repository variable SIGNPATH_ORGANIZATION_ID is set
+# (plus SIGNPATH_PROJECT_SLUG, SIGNPATH_POLICY_SLUG and the secret SIGNPATH_API_TOKEN); until then the
+# Windows program stays unsigned.
 on:
   push:
     tags: ["v*"]
@@ -9,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   build:
@@ -17,29 +21,54 @@ jobs:
         include:
           - os: windows-latest
             asset: antragsnetz-windows.exe
+            sep: ";"
           - os: macos-latest
             asset: antragsnetz-macos
+            sep: ":"
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt pyinstaller pytest
       - run: pytest -q
+      - name: Version
+        shell: bash
+        run: echo "VERSION=$([ "$GITHUB_REF_TYPE" = tag ] && echo "${GITHUB_REF_NAME#v}" || echo 0.0.0)" >> "$GITHUB_ENV"
       - name: Build
         shell: bash
         run: |
-          SEP=$([ "$RUNNER_OS" = "Windows" ] && echo ";" || echo ":")
-          pyinstaller --onefile --name antragsnetz \
-            --add-data "web${SEP}web" --add-data "gremien_aliases.csv${SEP}." \
-            --add-data "regionen_korrekturen.csv${SEP}." app.py
-          mv dist/antragsnetz* "dist/${{ matrix.asset }}"
-      - uses: actions/upload-artifact@v4
+          python tools/version_file.py "$VERSION" > version_info.txt
+          # bs4 would pick up compiled encoding detectors if installed; it only gets decoded text, so leave them out
+          pyinstaller --onefile --name antragsnetz --version-file version_info.txt \
+            --exclude-module charset_normalizer --exclude-module chardet --exclude-module cchardet \
+            --add-data "web${{ matrix.sep }}web" --add-data "gremien_aliases.csv${{ matrix.sep }}." \
+            --add-data "regionen_korrekturen.csv${{ matrix.sep }}." app.py
+          mkdir out
+          mv dist/antragsnetz* "out/${{ matrix.asset }}"
+      - name: Upload unsigned program
+        id: unsigned
+        uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.asset }}
-          path: dist/${{ matrix.asset }}
+          path: out/${{ matrix.asset }}
+          archive: false  # single file, no zip; the artifact keeps the file name
+      - name: Sign (SignPath)
+        if: runner.os == 'Windows' && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600  # every signing request needs a manual approval in SignPath
+          skip-decompress: true
+          output-artifact-directory: out
+      - name: Smoke test
+        run: python tools/smoke_test.py out/${{ matrix.asset }}
       - if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
-          files: dist/${{ matrix.asset }}
+          files: out/${{ matrix.asset }}

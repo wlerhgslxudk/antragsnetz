@@ -10,12 +10,12 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import urllib.request
 from urllib.parse import urljoin, urlsplit
 
-import requests
 from bs4 import BeautifulSoup, SoupStrainer
 
-USER_AGENT = "antragsnetz/0.1 (+https://github.com/)"
+USER_AGENT = "antragsnetz/0.1"
 WORKERS = 2
 DELAY_SECONDS = 0.5  # pause per worker before each request, keeps the load on Antragsgrün low
 TIMEOUT_SECONDS = 30
@@ -42,9 +42,6 @@ def resource(name: str) -> Path:
 GREMIEN_ALIASES = {r["alias"]: r["canonical"].split("|")
                    for r in csv.DictReader(resource("gremien_aliases.csv").open(encoding="utf-8"))}
 
-_local = threading.local()
-
-
 FAILED = "failed"  # detail page could not be loaded
 
 
@@ -53,14 +50,11 @@ class NoInitiators(ValueError):
 
 
 def fetch(url: str) -> str:
-    if not hasattr(_local, "session"):
-        _local.session = requests.Session()
-        _local.session.headers["User-Agent"] = USER_AGENT
+    """Standard library only: no third-party binaries in the bundle (Windows Smart App Control blocks unsigned ones)."""
     time.sleep(DELAY_SECONDS)
-    resp = _local.session.get(url, timeout=TIMEOUT_SECONDS)
-    resp.raise_for_status()
-    resp.encoding = resp.encoding or "utf-8"
-    return resp.text
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:  # HTTP errors raise (URLError is an OSError)
+        return resp.read().decode(resp.headers.get_content_charset() or "utf-8", errors="replace")
 
 
 def text(el) -> str:
@@ -205,7 +199,10 @@ def build(title: str, url: str, entries: list[dict], details: list) -> dict:
 
 def read_event(url: str, on_progress=lambda done, total: None) -> dict:
     url = normalize_url(url)
-    title, entries = parse_index(fetch(url), url)
+    try:
+        title, entries = parse_index(fetch(url), url)
+    except OSError as exc:
+        raise ValueError(f"Die Seite konnte nicht geladen werden: {exc}") from exc
     if not entries:
         raise ValueError("Auf dieser Seite wurden keine Anträge gefunden. "
                          "Bitte den Link zur Startseite der Veranstaltung einfügen.")
@@ -216,7 +213,7 @@ def read_event(url: str, on_progress=lambda done, total: None) -> dict:
         nonlocal done
         try:
             return load_detail(entry["url"])
-        except requests.RequestException:
+        except OSError:
             return FAILED
         finally:
             with lock:

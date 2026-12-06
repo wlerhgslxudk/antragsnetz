@@ -13,7 +13,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from netz import network
-from regionen import assign
+from regionen import assign, regions_data
 from scrape import read_event, resource
 
 HOST = "127.0.0.1"
@@ -121,11 +121,13 @@ def watchdog() -> None:
 
 
 def main() -> None:
+    regions_data()
     server = Server((HOST, 0), Handler)
     url = f"http://{HOST}:{server.server_port}/"
-    print(f"Antragsnetz läuft unter {url}\nZum Beenden dieses Fenster schließen. Es wird nichts gespeichert.")
+    print(f"Antragsnetz läuft unter {url}\nZum Beenden dieses Fenster schließen. Es wird nichts gespeichert.", flush=True)
     threading.Thread(target=watchdog, daemon=True).start()
-    webbrowser.open(url)
+    if not os.environ.get("ANTRAGSNETZ_NO_BROWSER"):  # set by the automatic test of the built program
+        webbrowser.open(url)
     server.serve_forever()
 
 
