@@ -54,3 +54,5 @@ gepusht wird.
 ## Lizenz
 
 [AGPL-3.0](LICENSE).
+
+Enthält [d3](https://d3js.org) (ISC-Lizenz, © Mike Bostock) unter `web/vendor/`.
