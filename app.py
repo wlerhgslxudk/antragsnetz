@@ -6,12 +6,14 @@ Closing the window (or the browser tab for a while) ends the program and discard
 import json
 import os
 import secrets
+import sys
 import threading
 import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from netz import network
+from regionen import assign
 from scrape import read_event, resource
 
 HOST = "127.0.0.1"
@@ -34,7 +36,7 @@ def run(url: str) -> None:
         data = read_event(url, progress)
         with lock:
             state.update(phase="network")
-        data["net"] = network(data)
+        data["net"] = network(assign(data))
         with lock:
             state.update(phase="done", data=data)
     except Exception as exc:  # shown to the user, the program keeps running
@@ -103,6 +105,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send(404, b"")
 
 
+class Server(ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        """A browser that closed a connection early (tab closed, laptop asleep) is no error worth printing."""
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)
+
+
 def watchdog() -> None:
     while True:
         time.sleep(5)
@@ -112,7 +121,7 @@ def watchdog() -> None:
 
 
 def main() -> None:
-    server = ThreadingHTTPServer((HOST, 0), Handler)
+    server = Server((HOST, 0), Handler)
     url = f"http://{HOST}:{server.server_port}/"
     print(f"Antragsnetz läuft unter {url}\nZum Beenden dieses Fenster schließen. Es wird nichts gespeichert.")
     threading.Thread(target=watchdog, daemon=True).start()

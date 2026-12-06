@@ -37,7 +37,7 @@
     <nav class="tabs">
       <button class="tab active" data-tab="overview">Überblick</button>
       <button class="tab" data-tab="network">Netzwerk</button>
-      <button class="tab" disabled title="folgt">Regionen</button>
+      <button class="tab" data-tab="regions">Regionen</button>
     </nav>
 
     <div id="overview" class="panel" data-panel>
@@ -86,6 +86,35 @@
       <h3>Zentrale Akteure nach <select id="n-rank"><option value="pagerank">PageRank</option><option value="betweenness">Vermittlung</option><option value="partners">Partner*innen</option><option value="supportIn">erhaltenen Unterstützungen</option></select></h3>
       <div id="t-central"></div>
     </div>
+
+    <div id="regions" class="panel" data-panel hidden>
+      <div class="controls">
+        <label>Karte <select id="r-metric"><option value="rate">Beteiligte je 100.000 Einwohner*innen</option><option value="count">Beteiligte absolut</option></select></label>
+        <label><input id="r-links" type="checkbox"> Unterstützung zwischen Kreisen</label>
+        <label>ab <input id="r-min" type="number" min="1" value="10" class="small"> Unterstützungen</label>
+      </div>
+      <div class="map-grid">
+        <div><div id="r-map"></div><p id="r-legend" class="hint"></p></div>
+        <div><h3>Kreise mit den meisten Beteiligten</h3><div id="r-top"></div></div>
+      </div>
+      <p id="r-quality" class="hint"></p>
+      <h3>Länder</h3>
+      <div id="r-laender"></div>
+      <div class="grid">
+        <div><h3>Ost und West</h3><div id="r-ostwest"></div></div>
+        <div><h3>Stadt und Land</h3><div id="r-kreistyp"></div></div>
+      </div>
+      <h3>Bleibt Unterstützung in der Region?</h3>
+      <div id="r-borders"></div>
+      <p class="hint">Gezählt werden Paare aus unterstützender Person und Antragsteller*in, wenn beide zugeordnet sind.
+        „Bei zufälliger Mischung“ ist der Anteil, der herauskäme, wenn Unterstützung nichts mit der Region zu tun hätte;
+        Faktor über 1 = Unterstützung bleibt häufiger in der Region als zufällig.</p>
+      <div id="r-open"></div>
+      <p class="hint">Personen werden über ihren KV einem Kreis zugeordnet: Kreisname, Gemeindename oder eine kleine
+        Korrekturliste. Ist der Kreis nicht eindeutig, zählt nur das Land, es wird nicht geraten. Gremien haben keine Region.
+        Kreisgrenzen und Gemeindenamen © GeoBasis-DE / BKG (2025), Einwohnerzahlen und Kreistypen BBSR (2025),
+        Datenlizenz Deutschland – Namensnennung 2.0.</p>
+    </div>
   </section>
 </main>
 
@@ -98,5 +127,6 @@
 <script src="vendor/d3.min.js"></script>
 <script src="app.js"></script>
 <script src="netz.js"></script>
+<script src="regionen.js"></script>
 </body>
 </html>

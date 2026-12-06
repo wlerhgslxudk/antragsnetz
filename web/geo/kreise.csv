@@ -1,0 +1,401 @@
+ags,name,land,land_name,ost,typ,typ_name,bev,lon,lat
+01001,"Flensburg, Stadt",01,Schleswig-Holstein,West,40,Dünn besiedelter ländlicher Kreis,95568,9.44,54.7852
+01002,"Kiel, Landeshauptstadt",01,Schleswig-Holstein,West,12,Kleine kreisfreie Großstadt,251842,10.1327,54.3255
+01003,"Lübeck, Hansestadt",01,Schleswig-Holstein,West,12,Kleine kreisfreie Großstadt,217061,10.7317,53.8728
+01004,"Neumünster, Stadt",01,Schleswig-Holstein,West,30,Ländlicher Kreis mit Verdichtungsansätzen,80145,9.9827,54.0801
+01051,Dithmarschen,01,Schleswig-Holstein,West,40,Dünn besiedelter ländlicher Kreis,133405,9.1081,54.1319
+01053,Herzogtum Lauenburg,01,Schleswig-Holstein,West,30,Ländlicher Kreis mit Verdichtungsansätzen,206492,10.602,53.5887
+01054,Nordfriesland,01,Schleswig-Holstein,West,40,Dünn besiedelter ländlicher Kreis,170148,8.9231,54.6104
+01055,Ostholstein,01,Schleswig-Holstein,West,30,Ländlicher Kreis mit Verdichtungsansätzen,201222,10.7714,54.1487
+01056,Pinneberg,01,Schleswig-Holstein,West,20,Städtischer Kreis,325858,9.7393,53.7134
+01057,Plön,01,Schleswig-Holstein,West,30,Ländlicher Kreis mit Verdichtungsansätzen,130318,10.3643,54.2431
+01058,Rendsburg-Eckernförde,01,Schleswig-Holstein,West,30,Ländlicher Kreis mit Verdichtungsansätzen,277263,9.7805,54.2925
+01059,Schleswig-Flensburg,01,Schleswig-Holstein,West,40,Dünn besiedelter ländlicher Kreis,205816,9.5091,54.6229
+01060,Segeberg,01,Schleswig-Holstein,West,30,Ländlicher Kreis mit Verdichtungsansätzen,283770,10.1425,53.9205
+01061,Steinburg,01,Schleswig-Holstein,West,40,Dünn besiedelter ländlicher Kreis,132217,9.5141,53.924
+01062,Stormarn,01,Schleswig-Holstein,West,20,Städtischer Kreis,247394,10.3312,53.721
+02000,"Hamburg, Freie und Hansestadt",02,Hamburg,West,11,Große kreisfreie Großstadt,1869473,10.0228,53.5443
+03101,"Braunschweig, Stadt",03,Niedersachsen,West,12,Kleine kreisfreie Großstadt,252811,10.5237,52.277
+03102,"Salzgitter, Stadt",03,Niedersachsen,West,12,Kleine kreisfreie Großstadt,104433,10.3705,52.1244
+03103,"Wolfsburg, Stadt",03,Niedersachsen,West,12,Kleine kreisfreie Großstadt,129813,10.7834,52.4101
+03151,Gifhorn,03,Niedersachsen,West,40,Dünn besiedelter ländlicher Kreis,175518,10.6051,52.5801
+03153,Goslar,03,Niedersachsen,West,40,Dünn besiedelter ländlicher Kreis,126082,10.3995,51.8752
+03154,Helmstedt,03,Niedersachsen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,89771,10.8915,52.2602
+03155,Northeim,03,Niedersachsen,West,40,Dünn besiedelter ländlicher Kreis,124692,9.8479,51.7432
+03157,Peine,03,Niedersachsen,West,20,Städtischer Kreis,137149,10.2567,52.304
+03158,Wolfenbüttel,03,Niedersachsen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,117844,10.6468,52.1358
+03159,Göttingen,03,Niedersachsen,West,20,Städtischer Kreis,330943,10.0862,51.5633
+03241,Region Hannover,03,Niedersachsen,West,20,Städtischer Kreis,1141128,9.7211,52.4212
+03251,Diepholz,03,Niedersachsen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,221384,8.7018,52.7291
+03252,Hameln-Pyrmont,03,Niedersachsen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,149773,9.3897,52.0945
+03254,Hildesheim,03,Niedersachsen,West,20,Städtischer Kreis,266613,9.9439,52.0896
+03255,Holzminden,03,Niedersachsen,West,40,Dünn besiedelter ländlicher Kreis,65271,9.5524,51.8818
+03256,Nienburg (Weser),03,Niedersachsen,West,40,Dünn besiedelter ländlicher Kreis,121159,9.1121,52.6074
+03257,Schaumburg,03,Niedersachsen,West,20,Städtischer Kreis,156077,9.2068,52.2928
+03351,Celle,03,Niedersachsen,West,40,Dünn besiedelter ländlicher Kreis,172089,10.1035,52.7126
+03352,Cuxhaven,03,Niedersachsen,West,40,Dünn besiedelter ländlicher Kreis,198886,8.8121,53.6167
+03353,Harburg,03,Niedersachsen,West,20,Städtischer Kreis,265727,9.963,53.3146
+03354,Lüchow-Dannenberg,03,Niedersachsen,West,40,Dünn besiedelter ländlicher Kreis,46471,11.121,53.0196
+03355,Lüneburg,03,Niedersachsen,West,40,Dünn besiedelter ländlicher Kreis,179185,10.5738,53.2333
+03356,Osterholz,03,Niedersachsen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,113340,8.8116,53.252
+03357,Rotenburg (Wümme),03,Niedersachsen,West,40,Dünn besiedelter ländlicher Kreis,165853,9.3091,53.2494
+03358,Heidekreis,03,Niedersachsen,West,40,Dünn besiedelter ländlicher Kreis,141473,9.7712,52.9284
+03359,Stade,03,Niedersachsen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,207935,9.4118,53.5926
+03360,Uelzen,03,Niedersachsen,West,40,Dünn besiedelter ländlicher Kreis,91367,10.5477,52.984
+03361,Verden,03,Niedersachsen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,138895,9.1764,52.9742
+03401,"Delmenhorst, Stadt",03,Niedersachsen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,81274,8.6392,53.0468
+03402,"Emden, Stadt",03,Niedersachsen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,49009,7.177,53.3604
+03403,"Oldenburg (Oldb), Stadt",03,Niedersachsen,West,12,Kleine kreisfreie Großstadt,177055,8.2231,53.144
+03404,"Osnabrück, Stadt",03,Niedersachsen,West,12,Kleine kreisfreie Großstadt,166257,8.0471,52.277
+03405,"Wilhelmshaven, Stadt",03,Niedersachsen,West,20,Städtischer Kreis,75324,8.0851,53.5651
+03451,Ammerland,03,Niedersachsen,West,20,Städtischer Kreis,127632,8.0129,53.2177
+03452,Aurich,03,Niedersachsen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,188450,7.3764,53.4894
+03453,Cloppenburg,03,Niedersachsen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,177849,7.9045,52.9111
+03454,Emsland,03,Niedersachsen,West,40,Dünn besiedelter ländlicher Kreis,334403,7.4029,52.7388
+03455,Friesland,03,Niedersachsen,West,20,Städtischer Kreis,100261,7.9843,53.5045
+03456,Grafschaft Bentheim,03,Niedersachsen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,144674,7.0213,52.4762
+03457,Leer,03,Niedersachsen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,169111,7.5001,53.2305
+03458,Oldenburg,03,Niedersachsen,West,40,Dünn besiedelter ländlicher Kreis,132176,8.3869,52.9875
+03459,Osnabrück,03,Niedersachsen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,354130,8.0452,52.3823
+03460,Vechta,03,Niedersachsen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,146838,8.2224,52.6614
+03461,Wesermarsch,03,Niedersachsen,West,40,Dünn besiedelter ländlicher Kreis,88852,8.3903,53.3553
+03462,Wittmund,03,Niedersachsen,West,40,Dünn besiedelter ländlicher Kreis,55849,7.7118,53.5643
+04011,"Bremen, Stadt",04,Bremen,West,11,Große kreisfreie Großstadt,588413,8.7828,53.1102
+04012,"Bremerhaven, Stadt",04,Bremen,West,12,Kleine kreisfreie Großstadt,118502,8.5874,53.5363
+05111,"Düsseldorf, Stadt",05,Nordrhein-Westfalen,West,11,Große kreisfreie Großstadt,619444,6.8135,51.235
+05112,"Duisburg, Stadt",05,Nordrhein-Westfalen,West,11,Große kreisfreie Großstadt,500810,6.7356,51.4412
+05113,"Essen, Stadt",05,Nordrhein-Westfalen,West,11,Große kreisfreie Großstadt,573618,7.0196,51.434
+05114,"Krefeld, Stadt",05,Nordrhein-Westfalen,West,12,Kleine kreisfreie Großstadt,230738,6.5801,51.3439
+05116,"Mönchengladbach, Stadt",05,Nordrhein-Westfalen,West,12,Kleine kreisfreie Großstadt,267176,6.4097,51.1674
+05117,"Mülheim an der Ruhr, Stadt",05,Nordrhein-Westfalen,West,12,Kleine kreisfreie Großstadt,171674,6.8812,51.4129
+05119,"Oberhausen, Stadt",05,Nordrhein-Westfalen,West,12,Kleine kreisfreie Großstadt,213178,6.8467,51.5147
+05120,"Remscheid, Stadt",05,Nordrhein-Westfalen,West,12,Kleine kreisfreie Großstadt,113333,7.2252,51.1836
+05122,"Solingen, Klingenstadt",05,Nordrhein-Westfalen,West,12,Kleine kreisfreie Großstadt,164621,7.0653,51.1634
+05124,"Wuppertal, Stadt",05,Nordrhein-Westfalen,West,12,Kleine kreisfreie Großstadt,357243,7.1696,51.2517
+05154,Kleve,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,320368,6.2596,51.6512
+05158,Mettmann,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,489147,6.9703,51.2564
+05162,Rhein-Kreis Neuss,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,455615,6.6482,51.1434
+05166,Viersen,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,297193,6.3261,51.2815
+05170,Wesel,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,457020,6.6184,51.6267
+05314,"Bonn, Stadt",05,Nordrhein-Westfalen,West,12,Kleine kreisfreie Großstadt,323587,7.1096,50.7074
+05315,"Köln, Stadt",05,Nordrhein-Westfalen,West,11,Große kreisfreie Großstadt,1025523,6.972,50.9456
+05316,"Leverkusen, Stadt",05,Nordrhein-Westfalen,West,12,Kleine kreisfreie Großstadt,168299,7.0179,51.0529
+05334,Städteregion Aachen,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,583325,6.217,50.7275
+05358,Düren,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,279492,6.4451,50.8164
+05362,Rhein-Erft-Kreis,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,476913,6.7155,50.9052
+05366,Euskirchen,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,201636,6.6441,50.5372
+05370,Heinsberg,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,263507,6.1643,51.049
+05374,Oberbergischer Kreis,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,273368,7.5178,51.0119
+05378,Rheinisch-Bergischer Kreis,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,283775,7.196,51.0217
+05382,Rhein-Sieg-Kreis,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,603456,7.234,50.7589
+05512,"Bottrop, Stadt",05,Nordrhein-Westfalen,West,12,Kleine kreisfreie Großstadt,118482,6.921,51.5716
+05513,"Gelsenkirchen, Stadt",05,Nordrhein-Westfalen,West,12,Kleine kreisfreie Großstadt,266199,7.0713,51.5532
+05515,"Münster, Stadt",05,Nordrhein-Westfalen,West,12,Kleine kreisfreie Großstadt,306368,7.6222,51.9556
+05554,Borken,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,379561,6.8989,51.9612
+05558,Coesfeld,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,227168,7.3651,51.8664
+05562,Recklinghausen,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,618865,7.1615,51.6718
+05566,Steinfurt,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,451004,7.5802,52.2124
+05570,Warendorf,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,281872,7.9585,51.8711
+05711,"Bielefeld, Stadt",05,Nordrhein-Westfalen,West,12,Kleine kreisfreie Großstadt,331419,8.5395,52.0109
+05754,Gütersloh,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,362443,8.3536,51.9323
+05758,Herford,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,253431,8.6439,52.1673
+05762,Höxter,05,Nordrhein-Westfalen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,138156,9.178,51.6859
+05766,Lippe,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,346212,8.9508,51.9818
+05770,Minden-Lübbecke,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,319491,8.7398,52.3525
+05774,Paderborn,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,314527,8.7192,51.6626
+05911,"Bochum, Stadt",05,Nordrhein-Westfalen,West,12,Kleine kreisfreie Großstadt,358880,7.2249,51.4688
+05913,"Dortmund, Stadt",05,Nordrhein-Westfalen,West,11,Große kreisfreie Großstadt,600880,7.475,51.5158
+05914,"Hagen, Stadt der FernUniversität",05,Nordrhein-Westfalen,West,12,Kleine kreisfreie Großstadt,189983,7.4963,51.3485
+05915,"Hamm, Stadt",05,Nordrhein-Westfalen,West,12,Kleine kreisfreie Großstadt,179108,7.8227,51.6652
+05916,"Herne, Stadt",05,Nordrhein-Westfalen,West,12,Kleine kreisfreie Großstadt,156266,7.2102,51.5369
+05954,Ennepe-Ruhr-Kreis,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,313003,7.3253,51.3469
+05958,Hochsauerlandkreis,05,Nordrhein-Westfalen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,259176,8.3832,51.3063
+05962,Märkischer Kreis,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,405164,7.713,51.262
+05966,Olpe,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,131265,7.9758,51.0846
+05970,Siegen-Wittgenstein,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,272509,8.1959,50.9379
+05974,Soest,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,298457,8.2168,51.5646
+05978,Unna,05,Nordrhein-Westfalen,West,20,Städtischer Kreis,392266,7.6357,51.5768
+06411,"Darmstadt, Wissenschaftsstadt",06,Hessen,West,12,Kleine kreisfreie Großstadt,168253,8.6682,49.8819
+06412,"Frankfurt am Main, Stadt",06,Hessen,West,11,Große kreisfreie Großstadt,760656,8.6444,50.1191
+06413,"Offenbach am Main, Stadt",06,Hessen,West,12,Kleine kreisfreie Großstadt,133195,8.7834,50.0907
+06414,"Wiesbaden, Landeshauptstadt",06,Hessen,West,12,Kleine kreisfreie Großstadt,288584,8.2626,50.0787
+06431,Bergstraße,06,Hessen,West,20,Städtischer Kreis,273353,8.6434,49.631
+06432,Darmstadt-Dieburg,06,Hessen,West,20,Städtischer Kreis,301529,8.7937,49.8555
+06433,Groß-Gerau,06,Hessen,West,20,Städtischer Kreis,268614,8.4708,49.9049
+06434,Hochtaunuskreis,06,Hessen,West,20,Städtischer Kreis,241730,8.5054,50.2815
+06435,Main-Kinzig-Kreis,06,Hessen,West,20,Städtischer Kreis,421175,9.284,50.2439
+06436,Main-Taunus-Kreis,06,Hessen,West,20,Städtischer Kreis,238783,8.4346,50.1029
+06437,Odenwaldkreis,06,Hessen,West,20,Städtischer Kreis,93399,8.9796,49.6692
+06438,Offenbach,06,Hessen,West,20,Städtischer Kreis,358984,8.811,50.0208
+06439,Rheingau-Taunus-Kreis,06,Hessen,West,20,Städtischer Kreis,185359,8.0812,50.1417
+06440,Wetteraukreis,06,Hessen,West,20,Städtischer Kreis,310526,8.906,50.3544
+06531,Gießen,06,Hessen,West,20,Städtischer Kreis,267283,8.8101,50.5699
+06532,Lahn-Dill-Kreis,06,Hessen,West,20,Städtischer Kreis,253439,8.3647,50.6478
+06533,Limburg-Weilburg,06,Hessen,West,20,Städtischer Kreis,172995,8.1984,50.4278
+06534,Marburg-Biedenkopf,06,Hessen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,242751,8.7384,50.8369
+06535,Vogelsbergkreis,06,Hessen,West,40,Dünn besiedelter ländlicher Kreis,100723,9.2709,50.6381
+06611,"Kassel, documenta-Stadt",06,Hessen,West,12,Kleine kreisfreie Großstadt,196799,9.4599,51.3114
+06631,Fulda,06,Hessen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,222214,9.7578,50.5638
+06632,Hersfeld-Rotenburg,06,Hessen,West,40,Dünn besiedelter ländlicher Kreis,116906,9.7538,50.9064
+06633,Kassel,06,Hessen,West,20,Städtischer Kreis,230063,9.4045,51.4021
+06634,Schwalm-Eder-Kreis,06,Hessen,West,30,Ländlicher Kreis mit Verdichtungsansätzen,179411,9.3749,51.025
+06635,Waldeck-Frankenberg,06,Hessen,West,40,Dünn besiedelter ländlicher Kreis,154437,8.8885,51.1911
+06636,Werra-Meißner-Kreis,06,Hessen,West,40,Dünn besiedelter ländlicher Kreis,97433,9.9287,51.1923
+07111,"Koblenz, kreisfreie Stadt",07,Rheinland-Pfalz,West,12,Kleine kreisfreie Großstadt,113020,7.5806,50.349
+07131,Ahrweiler,07,Rheinland-Pfalz,West,30,Ländlicher Kreis mit Verdichtungsansätzen,129763,7.0447,50.4676
+07132,Altenkirchen (Westerwald),07,Rheinland-Pfalz,West,20,Städtischer Kreis,132055,7.7465,50.7513
+07133,Bad Kreuznach,07,Rheinland-Pfalz,West,30,Ländlicher Kreis mit Verdichtungsansätzen,164822,7.6869,49.8256
+07134,Birkenfeld,07,Rheinland-Pfalz,West,40,Dünn besiedelter ländlicher Kreis,82304,7.2777,49.7123
+07135,Cochem-Zell,07,Rheinland-Pfalz,West,40,Dünn besiedelter ländlicher Kreis,61380,7.1742,50.1321
+07137,Mayen-Koblenz,07,Rheinland-Pfalz,West,20,Städtischer Kreis,216796,7.3296,50.3313
+07138,Neuwied,07,Rheinland-Pfalz,West,20,Städtischer Kreis,189146,7.4707,50.5583
+07140,Rhein-Hunsrück-Kreis,07,Rheinland-Pfalz,West,30,Ländlicher Kreis mit Verdichtungsansätzen,106726,7.5,50.0448
+07141,Rhein-Lahn-Kreis,07,Rheinland-Pfalz,West,20,Städtischer Kreis,125160,7.8443,50.2634
+07143,Westerwaldkreis,07,Rheinland-Pfalz,West,20,Städtischer Kreis,207683,7.8655,50.5521
+07211,"Trier, kreisfreie Stadt",07,Rheinland-Pfalz,West,12,Kleine kreisfreie Großstadt,105054,6.6584,49.7639
+07231,Bernkastel-Wittlich,07,Rheinland-Pfalz,West,40,Dünn besiedelter ländlicher Kreis,112751,6.9666,49.9239
+07232,Eifelkreis Bitburg-Prüm,07,Rheinland-Pfalz,West,40,Dünn besiedelter ländlicher Kreis,99589,6.41,50.0617
+07233,Vulkaneifel,07,Rheinland-Pfalz,West,40,Dünn besiedelter ländlicher Kreis,59160,6.7454,50.2396
+07235,Trier-Saarburg,07,Rheinland-Pfalz,West,30,Ländlicher Kreis mit Verdichtungsansätzen,148645,6.6886,49.7031
+07311,"Frankenthal (Pfalz), kreisfreie Stadt",07,Rheinland-Pfalz,West,20,Städtischer Kreis,48134,8.3549,49.5325
+07312,"Kaiserslautern, kreisfreie Stadt",07,Rheinland-Pfalz,West,12,Kleine kreisfreie Großstadt,100247,7.7592,49.4345
+07313,"Landau in der Pfalz, kreisfreie Stadt",07,Rheinland-Pfalz,West,20,Städtischer Kreis,48280,8.1101,49.1957
+07314,"Ludwigshafen am Rhein, kreisfreie Stadt",07,Rheinland-Pfalz,West,12,Kleine kreisfreie Großstadt,177355,8.3969,49.4826
+07315,"Mainz, kreisfreie Stadt",07,Rheinland-Pfalz,West,12,Kleine kreisfreie Großstadt,223888,8.2416,49.9752
+07316,"Neustadt an der Weinstraße, kreisfreie Stadt",07,Rheinland-Pfalz,West,20,Städtischer Kreis,52882,8.1543,49.3413
+07317,"Pirmasens, kreisfreie Stadt",07,Rheinland-Pfalz,West,40,Dünn besiedelter ländlicher Kreis,39389,7.596,49.1962
+07318,"Speyer, kreisfreie Stadt",07,Rheinland-Pfalz,West,20,Städtischer Kreis,49035,8.4327,49.3279
+07319,"Worms, kreisfreie Stadt",07,Rheinland-Pfalz,West,20,Städtischer Kreis,86921,8.3237,49.65
+07320,"Zweibrücken, kreisfreie Stadt",07,Rheinland-Pfalz,West,40,Dünn besiedelter ländlicher Kreis,33178,7.3623,49.2468
+07331,Alzey-Worms,07,Rheinland-Pfalz,West,20,Städtischer Kreis,131076,8.1549,49.7602
+07332,Bad Dürkheim,07,Rheinland-Pfalz,West,20,Städtischer Kreis,133863,8.1118,49.4529
+07333,Donnersbergkreis,07,Rheinland-Pfalz,West,30,Ländlicher Kreis mit Verdichtungsansätzen,74588,7.9157,49.6321
+07334,Germersheim,07,Rheinland-Pfalz,West,20,Städtischer Kreis,130765,8.2479,49.1168
+07335,Kaiserslautern,07,Rheinland-Pfalz,West,20,Städtischer Kreis,106317,7.6851,49.4462
+07336,Kusel,07,Rheinland-Pfalz,West,30,Ländlicher Kreis mit Verdichtungsansätzen,68738,7.4701,49.5489
+07337,Südliche Weinstraße,07,Rheinland-Pfalz,West,20,Städtischer Kreis,112597,8.0553,49.191
+07338,Rhein-Pfalz-Kreis,07,Rheinland-Pfalz,West,20,Städtischer Kreis,155710,8.3653,49.4146
+07339,Mainz-Bingen,07,Rheinland-Pfalz,West,20,Städtischer Kreis,206603,8.0813,49.9219
+07340,Südwestpfalz,07,Rheinland-Pfalz,West,40,Dünn besiedelter ländlicher Kreis,89402,7.657,49.2074
+08111,"Stuttgart, Stadtkreis",08,Baden-Württemberg,West,11,Große kreisfreie Großstadt,609365,9.1723,48.7712
+08115,Böblingen,08,Baden-Württemberg,West,20,Städtischer Kreis,394729,8.9429,48.6776
+08116,Esslingen,08,Baden-Württemberg,West,20,Städtischer Kreis,536328,9.3714,48.6465
+08117,Göppingen,08,Baden-Württemberg,West,20,Städtischer Kreis,258048,9.7187,48.6644
+08118,Ludwigsburg,08,Baden-Württemberg,West,20,Städtischer Kreis,534454,9.1247,48.9384
+08119,Rems-Murr-Kreis,08,Baden-Württemberg,West,20,Städtischer Kreis,438873,9.5021,48.8991
+08121,"Heilbronn, Stadtkreis",08,Baden-Württemberg,West,12,Kleine kreisfreie Großstadt,132516,9.1837,49.153
+08125,Heilbronn,08,Baden-Württemberg,West,20,Städtischer Kreis,353704,9.1897,49.1745
+08126,Hohenlohekreis,08,Baden-Württemberg,West,30,Ländlicher Kreis mit Verdichtungsansätzen,115601,9.6147,49.2709
+08127,Schwäbisch Hall,08,Baden-Württemberg,West,30,Ländlicher Kreis mit Verdichtungsansätzen,201064,9.9094,49.1436
+08128,Main-Tauber-Kreis,08,Baden-Württemberg,West,40,Dünn besiedelter ländlicher Kreis,132876,9.7265,49.5596
+08135,Heidenheim,08,Baden-Württemberg,West,20,Städtischer Kreis,135075,10.182,48.6607
+08136,Ostalbkreis,08,Baden-Württemberg,West,20,Städtischer Kreis,316328,10.0957,48.8779
+08211,"Baden-Baden, Stadtkreis",08,Baden-Württemberg,West,20,Städtischer Kreis,56952,8.2341,48.7455
+08212,"Karlsruhe, Stadtkreis",08,Baden-Württemberg,West,12,Kleine kreisfreie Großstadt,309247,8.414,49.0089
+08215,Karlsruhe,08,Baden-Württemberg,West,20,Städtischer Kreis,456224,8.6034,49.1273
+08216,Rastatt,08,Baden-Württemberg,West,20,Städtischer Kreis,229763,8.2417,48.7591
+08221,"Heidelberg, Stadtkreis",08,Baden-Württemberg,West,12,Kleine kreisfreie Großstadt,156092,8.6939,49.4053
+08222,"Mannheim, Stadtkreis",08,Baden-Württemberg,West,12,Kleine kreisfreie Großstadt,319536,8.5016,49.499
+08225,Neckar-Odenwald-Kreis,08,Baden-Württemberg,West,30,Ländlicher Kreis mit Verdichtungsansätzen,144909,9.2799,49.4659
+08226,Rhein-Neckar-Kreis,08,Baden-Württemberg,West,20,Städtischer Kreis,559097,8.7682,49.3673
+08231,"Pforzheim, Stadtkreis",08,Baden-Württemberg,West,12,Kleine kreisfreie Großstadt,134422,8.7129,48.8776
+08235,Calw,08,Baden-Württemberg,West,20,Städtischer Kreis,160766,8.6381,48.6782
+08236,Enzkreis,08,Baden-Württemberg,West,20,Städtischer Kreis,199150,8.7394,48.9146
+08237,Freudenstadt,08,Baden-Württemberg,West,30,Ländlicher Kreis mit Verdichtungsansätzen,121646,8.4663,48.4746
+08311,"Freiburg im Breisgau, Stadtkreis",08,Baden-Württemberg,West,12,Kleine kreisfreie Großstadt,238299,7.8167,47.9926
+08315,Breisgau-Hochschwarzwald,08,Baden-Württemberg,West,20,Städtischer Kreis,272707,7.9282,47.9248
+08316,Emmendingen,08,Baden-Württemberg,West,20,Städtischer Kreis,170463,7.8955,48.1491
+08317,Ortenaukreis,08,Baden-Württemberg,West,20,Städtischer Kreis,445855,8.0166,48.4206
+08325,Rottweil,08,Baden-Württemberg,West,20,Städtischer Kreis,139724,8.5309,48.2546
+08326,Schwarzwald-Baar-Kreis,08,Baden-Württemberg,West,20,Städtischer Kreis,213680,8.4087,48.0216
+08327,Tuttlingen,08,Baden-Württemberg,West,20,Städtischer Kreis,145002,8.7928,48.011
+08335,Konstanz,08,Baden-Württemberg,West,20,Städtischer Kreis,291867,8.92,47.793
+08336,Lörrach,08,Baden-Württemberg,West,20,Städtischer Kreis,238142,7.7737,47.7039
+08337,Waldshut,08,Baden-Württemberg,West,30,Ländlicher Kreis mit Verdichtungsansätzen,171513,8.2184,47.6969
+08415,Reutlingen,08,Baden-Württemberg,West,20,Städtischer Kreis,293527,9.366,48.406
+08416,Tübingen,08,Baden-Württemberg,West,20,Städtischer Kreis,233593,8.989,48.4823
+08417,Zollernalbkreis,08,Baden-Württemberg,West,20,Städtischer Kreis,193096,8.9368,48.267
+08421,"Ulm, Stadtkreis",08,Baden-Württemberg,West,12,Kleine kreisfreie Großstadt,130288,9.9476,48.3909
+08425,Alb-Donau-Kreis,08,Baden-Württemberg,West,30,Ländlicher Kreis mit Verdichtungsansätzen,202554,9.8265,48.4021
+08426,Biberach,08,Baden-Württemberg,West,30,Ländlicher Kreis mit Verdichtungsansätzen,207203,9.7738,48.1073
+08435,Bodenseekreis,08,Baden-Württemberg,West,20,Städtischer Kreis,220895,9.4011,47.7332
+08436,Ravensburg,08,Baden-Württemberg,West,20,Städtischer Kreis,291600,9.7806,47.8249
+08437,Sigmaringen,08,Baden-Württemberg,West,30,Ländlicher Kreis mit Verdichtungsansätzen,131988,9.241,48.0383
+09161,Ingolstadt,09,Bayern,West,12,Kleine kreisfreie Großstadt,140799,11.3953,48.7545
+09162,"München, Landeshauptstadt",09,Bayern,West,11,Große kreisfreie Großstadt,1505036,11.5481,48.1529
+09163,"Rosenheim, Stadt",09,Bayern,West,20,Städtischer Kreis,65808,12.1096,47.8448
+09171,Altötting,09,Bayern,West,20,Städtischer Kreis,113775,12.7049,48.2092
+09172,Berchtesgadener Land,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,105118,12.9022,47.6978
+09173,Bad Tölz-Wolfratshausen,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,130081,11.4842,47.7274
+09174,Dachau,09,Bayern,West,20,Städtischer Kreis,154176,11.354,48.3349
+09175,Ebersberg,09,Bayern,West,20,Städtischer Kreis,144526,11.9125,48.076
+09176,Eichstätt,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,135982,11.3704,48.897
+09177,Erding,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,140456,12.0025,48.3016
+09178,Freising,09,Bayern,West,20,Städtischer Kreis,184399,11.7409,48.4475
+09179,Fürstenfeldbruck,09,Bayern,West,20,Städtischer Kreis,218580,11.2004,48.1883
+09180,Garmisch-Partenkirchen,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,89350,11.1286,47.5564
+09181,Landsberg am Lech,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,122307,10.9484,48.0244
+09182,Miesbach,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,96924,11.8097,47.7417
+09183,Mühldorf a.Inn,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,122314,12.382,48.2388
+09184,München,09,Bayern,West,20,Städtischer Kreis,353994,11.6318,48.0755
+09185,Neuburg-Schrobenhausen,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,99429,11.1973,48.664
+09186,Pfaffenhofen a.d.Ilm,09,Bayern,West,20,Städtischer Kreis,131079,11.524,48.5954
+09187,Rosenheim,09,Bayern,West,20,Städtischer Kreis,258824,12.1613,47.8769
+09188,Starnberg,09,Bayern,West,20,Städtischer Kreis,139709,11.2819,48.0063
+09189,Traunstein,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,175319,12.5796,47.8935
+09190,Weilheim-Schongau,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,139241,11.0465,47.7869
+09261,"Landshut, Stadt",09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,71922,12.1594,48.5453
+09262,"Passau, Stadt",09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,53523,13.4153,48.5823
+09263,Straubing,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,49061,12.5735,48.8813
+09271,Deggendorf,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,121886,13.001,48.779
+09272,Freyung-Grafenau,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,78441,13.5145,48.827
+09273,Kelheim,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,126321,11.8577,48.8256
+09274,Landshut,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,162624,12.1949,48.5573
+09275,Passau,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,194329,13.3686,48.5588
+09276,Regen,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,77118,13.1001,49.0229
+09277,Rottal-Inn,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,120638,12.8689,48.4248
+09278,Straubing-Bogen,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,103104,12.581,48.8992
+09279,Dingolfing-Landau,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,101040,12.609,48.6401
+09361,Amberg,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,42631,11.8499,49.4505
+09362,"Regensburg, Stadt",09,Bayern,West,12,Kleine kreisfreie Großstadt,151517,12.1127,49.0112
+09363,Weiden i.d.OPf.,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,42453,12.1604,49.6687
+09371,Amberg-Sulzbach,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,103788,11.8051,49.4854
+09372,Cham,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,128141,12.6925,49.2379
+09373,Neumarkt i.d.OPf.,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,138902,11.5648,49.2156
+09374,Neustadt a.d.Waldnaab,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,95657,12.1005,49.6859
+09375,Regensburg,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,196410,12.1188,49.0212
+09376,Schwandorf,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,149363,12.2523,49.3684
+09377,Tirschenreuth,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,71768,12.2037,49.8982
+09461,"Bamberg, Stadt",09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,77218,10.9007,49.8853
+09462,"Bayreuth, Stadt",09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,72919,11.5845,49.9364
+09463,"Coburg, Stadt",09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,40970,10.9669,50.265
+09464,"Hof, Stadt",09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,46624,11.903,50.3091
+09471,Bamberg,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,147319,10.8829,49.893
+09472,Bayreuth,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,102756,11.5569,49.8859
+09473,Coburg,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,83687,10.9435,50.2681
+09474,Forchheim,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,116602,11.1734,49.7214
+09475,Hof,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,91582,11.8252,50.2761
+09476,Kronach,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,63806,11.3724,50.3275
+09477,Kulmbach,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,70997,11.4856,50.1028
+09478,Lichtenfels,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,67114,11.1178,50.1086
+09479,Wunsiedel i.Fichtelgebirge,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,69990,12.0429,50.0896
+09561,"Ansbach, Stadt",09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,40554,10.5602,49.293
+09562,Erlangen,09,Bayern,West,12,Kleine kreisfreie Großstadt,116450,10.9794,49.583
+09563,"Fürth, Stadt",09,Bayern,West,12,Kleine kreisfreie Großstadt,131344,10.9652,49.4908
+09564,Nürnberg,09,Bayern,West,11,Große kreisfreie Großstadt,531159,11.0796,49.4333
+09565,Schwabach,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,40702,11.0232,49.3342
+09571,Ansbach,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,187487,10.4724,49.2515
+09572,Erlangen-Höchstadt,09,Bayern,West,20,Städtischer Kreis,138365,10.9129,49.6413
+09573,Fürth,09,Bayern,West,20,Städtischer Kreis,117787,10.8482,49.4464
+09574,Nürnberger Land,09,Bayern,West,20,Städtischer Kreis,168282,11.3703,49.493
+09575,Neustadt a.d.Aisch-Bad Windsheim,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,100767,10.4641,49.5698
+09576,Roth,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,128210,11.1238,49.2014
+09577,Weißenburg-Gunzenhausen,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,94407,10.8916,49.0321
+09661,"Aschaffenburg, Stadt",09,Bayern,West,20,Städtischer Kreis,73326,9.1459,49.9629
+09662,"Schweinfurt, Stadt",09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,54539,10.2231,50.0473
+09663,"Würzburg, Stadt",09,Bayern,West,12,Kleine kreisfreie Großstadt,133753,9.9385,49.7853
+09671,Aschaffenburg,09,Bayern,West,20,Städtischer Kreis,170120,9.2355,50.0091
+09672,Bad Kissingen,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,102950,9.9641,50.2226
+09673,Rhön-Grabfeld,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,78902,10.254,50.3718
+09674,Haßberge,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,83390,10.6082,50.0631
+09675,Kitzingen,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,91471,10.2547,49.7525
+09676,Miltenberg,09,Bayern,West,20,Städtischer Kreis,126746,9.2357,49.7572
+09677,Main-Spessart,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,124315,9.6608,49.9941
+09678,Schweinfurt,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,113608,10.2587,50.0173
+09679,Würzburg,09,Bayern,West,20,Städtischer Kreis,161586,9.928,49.7428
+09761,"Augsburg, Stadt",09,Bayern,West,12,Kleine kreisfreie Großstadt,301786,10.8855,48.345
+09762,Kaufbeuren,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,46282,10.6186,47.8798
+09763,Kempten (Allgäu),09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,67916,10.3076,47.7386
+09764,Memmingen,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,44378,10.1651,47.9793
+09771,Aichach-Friedberg,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,137281,11.0531,48.4292
+09772,Augsburg,09,Bayern,West,20,Städtischer Kreis,263381,10.7334,48.3537
+09773,Dillingen a.d.Donau,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,98870,10.5281,48.5967
+09774,Günzburg,09,Bayern,West,20,Städtischer Kreis,129580,10.3798,48.3528
+09775,Neu-Ulm,09,Bayern,West,20,Städtischer Kreis,183829,10.1389,48.2979
+09776,Lindau (Bodensee),09,Bayern,West,20,Städtischer Kreis,82399,9.8832,47.605
+09777,Ostallgäu,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,142065,10.6393,47.7728
+09778,Unterallgäu,09,Bayern,West,30,Ländlicher Kreis mit Verdichtungsansätzen,147386,10.3939,48.0399
+09779,Donau-Ries,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,135262,10.7151,48.8068
+09780,Oberallgäu,09,Bayern,West,40,Dünn besiedelter ländlicher Kreis,155421,10.2617,47.5792
+10041,Regionalverband Saarbrücken,10,Saarland,West,20,Städtischer Kreis,331994,6.9571,49.2517
+10042,Merzig-Wadern,10,Saarland,West,20,Städtischer Kreis,107982,6.6791,49.4962
+10043,Neunkirchen,10,Saarland,West,20,Städtischer Kreis,132607,7.1191,49.3759
+10044,Saarlouis,10,Saarland,West,20,Städtischer Kreis,204087,6.7768,49.3557
+10045,Saarpfalz-Kreis,10,Saarland,West,20,Städtischer Kreis,143300,7.2409,49.2477
+10046,St. Wendel,10,Saarland,West,20,Städtischer Kreis,87372,7.0975,49.5206
+11000,"Berlin, Stadt",11,Berlin,Berlin,11,Große kreisfreie Großstadt,3700577,13.4022,52.5014
+12051,"Brandenburg an der Havel, Stadt",12,Brandenburg,Ost,40,Dünn besiedelter ländlicher Kreis,73945,12.5229,52.4058
+12052,"Cottbus, Stadt",12,Brandenburg,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,95140,14.3687,51.7729
+12053,"Frankfurt (Oder), Stadt",12,Brandenburg,Ost,40,Dünn besiedelter ländlicher Kreis,56586,14.4899,52.3229
+12054,"Potsdam, Stadt",12,Brandenburg,Ost,12,Kleine kreisfreie Großstadt,185137,13.0267,52.4266
+12060,Barnim,12,Brandenburg,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,194885,13.7014,52.8234
+12061,Dahme-Spreewald,12,Brandenburg,Ost,40,Dünn besiedelter ländlicher Kreis,179480,13.8189,52.0431
+12062,Elbe-Elster,12,Brandenburg,Ost,40,Dünn besiedelter ländlicher Kreis,97017,13.4615,51.6118
+12063,Havelland,12,Brandenburg,Ost,40,Dünn besiedelter ländlicher Kreis,170792,12.6249,52.6205
+12064,Märkisch-Oderland,12,Brandenburg,Ost,40,Dünn besiedelter ländlicher Kreis,197192,14.1461,52.607
+12065,Oberhavel,12,Brandenburg,Ost,40,Dünn besiedelter ländlicher Kreis,217858,13.2038,52.9068
+12066,Oberspreewald-Lausitz,12,Brandenburg,Ost,40,Dünn besiedelter ländlicher Kreis,106744,13.9444,51.6169
+12067,Oder-Spree,12,Brandenburg,Ost,40,Dünn besiedelter ländlicher Kreis,179142,14.2197,52.2436
+12068,Ostprignitz-Ruppin,12,Brandenburg,Ost,40,Dünn besiedelter ländlicher Kreis,98704,12.6357,52.9913
+12069,Potsdam-Mittelmark,12,Brandenburg,Ost,40,Dünn besiedelter ländlicher Kreis,221347,12.6979,52.2292
+12070,Prignitz,12,Brandenburg,Ost,40,Dünn besiedelter ländlicher Kreis,74942,11.9598,53.1089
+12071,Spree-Neiße,12,Brandenburg,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,108574,14.428,51.7598
+12072,Teltow-Fläming,12,Brandenburg,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,177982,13.2757,52.0724
+12073,Uckermark,12,Brandenburg,Ost,40,Dünn besiedelter ländlicher Kreis,116422,13.8608,53.2055
+13003,Rostock,13,Mecklenburg-Vorpommern,Ost,12,Kleine kreisfreie Großstadt,204929,12.1436,54.1455
+13004,Schwerin,13,Mecklenburg-Vorpommern,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,97922,11.4173,53.6215
+13071,Mecklenburgische Seenplatte,13,Mecklenburg-Vorpommern,Ost,40,Dünn besiedelter ländlicher Kreis,245998,13.001,53.5444
+13072,Landkreis Rostock,13,Mecklenburg-Vorpommern,Ost,40,Dünn besiedelter ländlicher Kreis,218123,12.2201,53.9128
+13073,Vorpommern-Rügen,13,Mecklenburg-Vorpommern,Ost,40,Dünn besiedelter ländlicher Kreis,217817,12.8143,54.2136
+13074,Nordwestmecklenburg,13,Mecklenburg-Vorpommern,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,155869,11.2507,53.8185
+13075,Vorpommern-Greifswald,13,Mecklenburg-Vorpommern,Ost,40,Dünn besiedelter ländlicher Kreis,225867,13.7573,53.7697
+13076,Ludwigslust-Parchim,13,Mecklenburg-Vorpommern,Ost,40,Dünn besiedelter ländlicher Kreis,207160,11.5347,53.4503
+14511,"Chemnitz, Stadt",14,Sachsen,Ost,12,Kleine kreisfreie Großstadt,247252,12.9157,50.8261
+14521,Erzgebirgskreis,14,Sachsen,Ost,20,Städtischer Kreis,315274,12.945,50.6083
+14522,Mittelsachsen,14,Sachsen,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,294037,13.137,50.9556
+14523,Vogtlandkreis,14,Sachsen,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,216387,12.2343,50.4567
+14524,Zwickau,14,Sachsen,Ost,20,Städtischer Kreis,303634,12.5274,50.7503
+14612,"Dresden, Stadt",14,Sachsen,Ost,11,Große kreisfreie Großstadt,562764,13.7847,51.0672
+14625,Bautzen,14,Sachsen,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,290610,14.2302,51.2696
+14626,Görlitz,14,Sachsen,Ost,40,Dünn besiedelter ländlicher Kreis,241749,14.7507,51.2248
+14627,Meißen,14,Sachsen,Ost,40,Dünn besiedelter ländlicher Kreis,238334,13.481,51.2395
+14628,Sächsische Schweiz-Osterzgebirge,14,Sachsen,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,242471,13.8726,50.9169
+14713,"Leipzig, Stadt",14,Sachsen,Ost,11,Große kreisfreie Großstadt,615932,12.3747,51.3409
+14729,Leipzig,14,Sachsen,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,259516,12.5995,51.2211
+14730,Nordsachsen,14,Sachsen,Ost,40,Dünn besiedelter ländlicher Kreis,198639,12.7808,51.472
+15001,"Dessau-Roßlau, Stadt",15,Sachsen-Anhalt,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,75035,12.2295,51.8542
+15002,"Halle (Saale), Stadt",15,Sachsen-Anhalt,Ost,12,Kleine kreisfreie Großstadt,226186,11.9662,51.4809
+15003,"Magdeburg, Landeshauptstadt",15,Sachsen-Anhalt,Ost,12,Kleine kreisfreie Großstadt,244494,11.642,52.1164
+15081,Altmarkkreis Salzwedel,15,Sachsen-Anhalt,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,79460,11.2265,52.6794
+15082,Anhalt-Bitterfeld,15,Sachsen-Anhalt,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,151352,12.1422,51.7953
+15083,Börde,15,Sachsen-Anhalt,Ost,40,Dünn besiedelter ländlicher Kreis,167314,11.3474,52.2205
+15084,Burgenlandkreis,15,Sachsen-Anhalt,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,171535,11.8852,51.1484
+15085,Harz,15,Sachsen-Anhalt,Ost,40,Dünn besiedelter ländlicher Kreis,202574,10.9581,51.8211
+15086,Jerichower Land,15,Sachsen-Anhalt,Ost,40,Dünn besiedelter ländlicher Kreis,88356,12.025,52.2612
+15087,Mansfeld-Südharz,15,Sachsen-Anhalt,Ost,40,Dünn besiedelter ländlicher Kreis,127668,11.3571,51.5357
+15088,Saalekreis,15,Sachsen-Anhalt,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,181327,11.874,51.4306
+15089,Salzlandkreis,15,Sachsen-Anhalt,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,178773,11.6431,51.8527
+15090,Stendal,15,Sachsen-Anhalt,Ost,40,Dünn besiedelter ländlicher Kreis,105803,11.8378,52.6974
+15091,Wittenberg,15,Sachsen-Anhalt,Ost,40,Dünn besiedelter ländlicher Kreis,120375,12.7023,51.8191
+16051,"Erfurt, Stadt",16,Thüringen,Ost,12,Kleine kreisfreie Großstadt,217159,11.0196,50.9829
+16052,"Gera, Stadt",16,Thüringen,Ost,20,Städtischer Kreis,95162,12.0833,50.8938
+16053,"Jena, Stadt",16,Thüringen,Ost,12,Kleine kreisfreie Großstadt,109353,11.5888,50.9231
+16054,"Suhl, Stadt",16,Thüringen,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,33976,10.7169,50.6205
+16055,"Weimar, Stadt",16,Thüringen,Ost,20,Städtischer Kreis,65566,11.3195,50.9769
+16061,Eichsfeld,16,Thüringen,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,102772,10.2588,51.3771
+16062,Nordhausen,16,Thüringen,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,79695,10.731,51.5027
+16063,Wartburgkreis,16,Thüringen,Ost,40,Dünn besiedelter ländlicher Kreis,153346,10.2194,50.8999
+16064,Unstrut-Hainich-Kreis,16,Thüringen,Ost,40,Dünn besiedelter ländlicher Kreis,93553,10.564,51.1792
+16065,Kyffhäuserkreis,16,Thüringen,Ost,40,Dünn besiedelter ländlicher Kreis,70635,10.9849,51.3251
+16066,Schmalkalden-Meiningen,16,Thüringen,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,118927,10.3973,50.6308
+16067,Gotha,16,Thüringen,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,134460,10.6924,50.9104
+16068,Sömmerda,16,Thüringen,Ost,40,Dünn besiedelter ländlicher Kreis,67106,11.1573,51.158
+16069,Hildburghausen,16,Thüringen,Ost,40,Dünn besiedelter ländlicher Kreis,59287,10.7347,50.4329
+16070,Ilm-Kreis,16,Thüringen,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,106006,10.9749,50.7416
+16071,Weimarer Land,16,Thüringen,Ost,20,Städtischer Kreis,81766,11.3691,50.972
+16072,Sonneberg,16,Thüringen,Ost,40,Dünn besiedelter ländlicher Kreis,54249,11.1366,50.4213
+16073,Saalfeld-Rudolstadt,16,Thüringen,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,98386,11.3126,50.6416
+16074,Saale-Holzland-Kreis,16,Thüringen,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,82163,11.7353,50.9047
+16075,Saale-Orla-Kreis,16,Thüringen,Ost,40,Dünn besiedelter ländlicher Kreis,76188,11.7086,50.5796
+16076,Greiz,16,Thüringen,Ost,20,Städtischer Kreis,92479,12.0742,50.7473
+16077,Altenburger Land,16,Thüringen,Ost,30,Ländlicher Kreis mit Verdichtungsansätzen,86712,12.3995,50.9563

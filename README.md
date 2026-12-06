@@ -29,6 +29,9 @@ Python wird nicht benötigt.
   Antragsgrün veröffentlichte Frauenanteil je Eintrag. Bewerbungen (Kandidaturen) werden ausgelassen.
 - Es läuft nur auf deinem Rechner (`127.0.0.1`), schickt nichts an Dritte und speichert nichts auf der Festplatte.
 - Es verknüpft keine Veranstaltungen miteinander und schätzt kein Geschlecht aus Vornamen.
+- Regionen: Personen werden über ihren KV einem Kreis zugeordnet (Kreisname, Gemeindename, kleine
+  Korrekturliste `regionen_korrekturen.csv`). Ist der Kreis nicht eindeutig, zählt nur das Land; es wird nicht
+  geraten. Ein bloßer Name, den Stadt und Landkreis teilen („KV München“), gilt als Stadt.
 - Eine Person ist innerhalb der Veranstaltung „Name + Kreisverband“. Gleicher Name mit anderem KV zählt als
   andere Person.
 
@@ -56,3 +59,7 @@ gepusht wird.
 [AGPL-3.0](LICENSE).
 
 Enthält [d3](https://d3js.org) (ISC-Lizenz, © Mike Bostock) unter `web/vendor/`.
+
+Regionaldaten unter `web/geo/` (erzeugt mit `tools/geo.py`), Datenlizenz Deutschland – Namensnennung 2.0:
+Kreis- und Ländergrenzen sowie Gemeindenamen © GeoBasis-DE / BKG (2025), Einwohnerzahlen und Kreistypen
+BBSR, Raumgliederungen Referenzen 2025.

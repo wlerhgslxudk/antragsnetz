@@ -31,6 +31,7 @@ function showTab(name) {
   document.querySelectorAll(".tab[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.id !== name; });
   if (name === "network") renderNet();
+  if (name === "regions") renderRegions();
 }
 document.querySelectorAll(".tab[data-tab]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
 
@@ -56,7 +57,13 @@ function showError(msg) {
 }
 
 async function poll() {
-  const s = await api("/api/status");
+  let s;
+  try {
+    s = await api("/api/status");
+  } catch (err) { // a single failed request (e.g. while the network is computed) must not end the polling
+    console.warn("status", err);
+    return setTimeout(poll, POLL_MS);
+  }
   if (s.phase === "error") return showError(s.error);
   if (s.phase === "done") {
     $("progress").hidden = true;

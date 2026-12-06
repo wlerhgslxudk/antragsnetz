@@ -26,6 +26,21 @@
 - Gremien haben keine Unterstützenden → kommen im Netz nicht vor (geprüft: 0 von 48); deshalb keine Farbe
   Person/Gremium.
 
+## 2026-12-06: Stufe 3 – Regionen
+
+- `tools/geo.py` erzeugt `web/geo/` (Kreise/Länder BKG VG2500, Einwohner/Kreistyp BBSR 2025, Gemeindenamen
+  BKG VG250 statt Destatis-Excel – gleiche Quelle wie die Grenzen, ohne Excel). Kreisdaten identisch mit antragsnetzwerk.
+- `regionen.py`: Korrekturliste → Kreisname (auch -Land/-Stadt, Präfix eindeutig) → bloßer Name von Stadt+Landkreis
+  = Stadt → Gemeindename (nur wenn alle gleich beginnenden Gemeinden im selben Kreis) → Namensteile („A/B“) alle
+  im selben Kreis → sonst nur Land, nie geraten. Bindestrich-Teile nur, wenn jeder Teil ein Ort ist
+  (Landschaftsnamen wie Odenwald-Kraichgau führten sonst in falsche Länder).
+- `regionen_korrekturen.csv`: 7 Einträge (KV Frankfurt, drei KVs im Rhein-Neckar-Kreis, Erzgebirge, OHV, RV Hannover)
+  – vom Nutzer gegenzuprüfen.
+- 52bdk (Cache): 99,0 % der Personen mit Kreis, 0,7 % nur Land, 0,3 % nicht zugeordnet.
+- Reiter „Regionen“: Karte (je 100.000 Einw. / absolut, Linien zwischen Kreisen), Top-Kreise, Länder, Ost/West,
+  Kreistyp, „Bleibt Unterstützung in der Region?“ (beobachtet vs. zufällig), Zuordnungsgüte, offene KV-Angaben.
+- Robustheit: Status-Abfrage wiederholt sich nach Fehlern (Chrome meldete `ERR_NETWORK_IO_SUSPENDED`, als der
+  Rechner während des Laufs drosselte – vorher blieb die Seite stehen); abgebrochene Verbindungen nicht mehr im Fenster.
+
 **Nächste Schritte**
-- Stufe 3: Regionen (Kreis → Gemeindeverzeichnis → Land → nicht zugeordnet).
-- PyInstaller-Build lokal testen.
+- PyInstaller-Build lokal testen, dann GitHub-Repo und erstes Release.
