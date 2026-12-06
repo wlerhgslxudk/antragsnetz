@@ -15,7 +15,7 @@ from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup, SoupStrainer
 
-USER_AGENT = "antragsnetz/0.1"
+USER_AGENT = "antragsnetz/0.1 (+https://github.com/wlerhgslxudk/antragsnetz)"
 WORKERS = 2
 DELAY_SECONDS = 0.5  # pause per worker before each request, keeps the load on Antragsgrün low
 TIMEOUT_SECONDS = 30

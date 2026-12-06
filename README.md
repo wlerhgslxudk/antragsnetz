@@ -53,8 +53,8 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 
 - Signiert wird nur das Windows-Programm `antragsnetz-windows.exe`, automatisch gebaut von GitHub Actions aus
   diesem Repository (`.github/workflows/release.yml`). Jede Signatur wird vorher von Hand freigegeben.
-- Committers and reviewers: [Mitglieder dieses Repositorys](https://github.com/OWNER/antragsnetz/graphs/contributors)
-- Approvers: [OWNER](https://github.com/OWNER)
+- Committers and reviewers: [Mitglieder dieses Repositorys](https://github.com/wlerhgslxudk/antragsnetz/graphs/contributors)
+- Approvers: [wlerhgslxudk](https://github.com/wlerhgslxudk)
 
 Datenschutz/Privacy: This program will not transfer any information to other networked systems unless
 specifically requested by the user or the person installing or operating it. (Antragsnetz ruft nur die

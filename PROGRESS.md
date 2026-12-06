@@ -54,9 +54,9 @@
   `ANTRAGSNETZ_NO_BROWSER` für den Test, Regionsdaten werden beim Start geladen (kaputtes Paket fällt sofort auf).
 - Workflow: Build → unsigniert hochladen → SignPath (nur wenn Variablen gesetzt, Wartezeit 1 h wegen manueller
   Freigabe) → Starttest → Release. Noch nie gelaufen.
-- README: „Code signing policy“ mit Pflichttext, Datenschutzsatz, Rollen (Platzhalter OWNER).
+- README: „Code signing policy“ mit Pflichttext, Datenschutzsatz, Rollen (Konto wlerhgslxudk).
 
 **Nächste Schritte (Nutzer)**
-- GitHub-Repo anlegen (öffentlich, 2FA), OWNER im README ersetzen, pushen, Release v0.1.0 unsigniert
+- GitHub-Repo anlegen (öffentlich, 2FA), pushen, Release v0.1.0 unsigniert
   (SignPath verlangt ein bestehendes Release), Antrag unter https://signpath.org/apply, danach Variablen
   SIGNPATH_ORGANIZATION_ID/PROJECT_SLUG/POLICY_SLUG und Secret SIGNPATH_API_TOKEN setzen.
