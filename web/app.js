@@ -5,6 +5,9 @@ const PING_MS = 20000;
 const POLL_MS = 500;
 const TOP_N = 15;
 const $ = (id) => document.getElementById(id);
+let DATA = null; // the one event currently shown
+
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 const api = (path, body) => fetch(path, {
   method: body === undefined ? "GET" : "POST",
@@ -23,6 +26,13 @@ const actorLabel = (a) => (a.kv ? `${a.name} (${a.kv})` : a.name);
 
 setInterval(() => api("/api/ping", {}), PING_MS);
 api("/api/ping", {});
+
+function showTab(name) {
+  document.querySelectorAll(".tab[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.id !== name; });
+  if (name === "network") renderNet();
+}
+document.querySelectorAll(".tab[data-tab]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
 
 $("quit").addEventListener("click", async () => {
   await api("/api/quit", {}).catch(() => {});
@@ -52,14 +62,15 @@ async function poll() {
     $("progress").hidden = true;
     return render(await api("/api/data"));
   }
-  $("progress-text").textContent = s.total
-    ? `Lese Anträge und Unterstützende: ${fmt(s.done)} von ${fmt(s.total)} Seiten`
+  $("progress-text").textContent = s.phase === "network" ? "Berechne das Netzwerk …"
+    : s.total ? `Lese Anträge und Unterstützende: ${fmt(s.done)} von ${fmt(s.total)} Seiten`
     : "Lese die Startseite der Veranstaltung …";
   $("progress-bar").value = s.total ? s.done / s.total : 0;
   setTimeout(poll, POLL_MS);
 }
 
 function render(d) {
+  DATA = d;
   const { entries, actors, parts } = d;
   const byEntry = entries.map(() => ({ init: [], supp: 0 }));
   const initCount = new Map();
@@ -126,7 +137,9 @@ function render(d) {
     const q = $("filter").value.toLowerCase();
     rows.forEach((r) => { r.hidden = !r.dataset.search.includes(q); });
   };
+  resetNet();
   $("result").hidden = false;
+  showTab("overview");
 }
 
 function womenShare(entries, byEntry) {

@@ -12,7 +12,20 @@
   Frauenanteil 45,2 % – identisch. 5.137 statt 5.110 Akteure, weil die Handkorrekturen der KVs fehlen (gewollt).
 - Release-Builds (Windows .exe, macOS arm64) per GitHub Actions bei Tag `v*` – noch nicht getestet.
 
+- Live-Lauf 52bdk (2026-12-06): 970 Seiten in 7,7 min, 0 Fehler, 948 Einträge (91 Anträge, BDK läuft noch),
+  49.484 Beteiligungen, 22 Bewerbungen ausgelassen, Frauenanteil 45,2 %.
+
+## 2026-12-06: Stufe 2 – Netzwerk
+
+- `netz.py` (networkx): Unterstützungsnetz wie in antragsnetzwerk (Kante = Unterstützung in eine der beiden
+  Richtungen), Louvain-Gruppen mit Zusammenhalt, PageRank, Vermittlung (300 Startpunkte), Kanten ab Stärke 2.
+  Läuft nach dem Einlesen im selben Job (Phase „network“).
+- Reiter „Netzwerk“ (`web/netz.js`, d3 v7 lokal unter `web/vendor/`): Canvas mit d3-force, Mindeststärke,
+  Höchstzahl Akteure, Größe nach PageRank/Unterstützungen/Partner*innen, Namenssuche mit Markierung,
+  Klick zeigt Umfeld, Gruppen-Tabelle (bis 3 hervorheben), zentrale Akteure. 52bdk: Layout ~5 s.
+- Gremien haben keine Unterstützenden → kommen im Netz nicht vor (geprüft: 0 von 48); deshalb keine Farbe
+  Person/Gremium.
+
 **Nächste Schritte**
-- Stufe 2: Netzwerk (Unterstützungsnetz, Louvain-Gruppen).
 - Stufe 3: Regionen (Kreis → Gemeindeverzeichnis → Land → nicht zugeordnet).
-- Echter Lauf gegen eine Live-Veranstaltung, PyInstaller-Build lokal testen.
+- PyInstaller-Build lokal testen.

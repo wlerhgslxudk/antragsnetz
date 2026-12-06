@@ -36,11 +36,11 @@
   <section id="result" hidden>
     <nav class="tabs">
       <button class="tab active" data-tab="overview">Überblick</button>
-      <button class="tab" disabled title="folgt">Netzwerk</button>
+      <button class="tab" data-tab="network">Netzwerk</button>
       <button class="tab" disabled title="folgt">Regionen</button>
     </nav>
 
-    <div id="overview" class="panel">
+    <div id="overview" class="panel" data-panel>
       <h2><a id="event" target="_blank" rel="noopener noreferrer"></a></h2>
       <div id="cards" class="cards"></div>
       <p id="skipped" class="hint"></p>
@@ -58,6 +58,34 @@
         <tbody id="entries"></tbody>
       </table>
     </div>
+
+    <div id="network" class="panel" data-panel hidden>
+      <div class="controls">
+        <label>Mindeststärke <input id="n-min" type="number" min="2" value="2" class="small"></label>
+        <label>höchstens <input id="n-max" type="range" min="100" max="3000" step="100" value="1500"> <output id="n-max-out">1.500</output> Akteure</label>
+        <label>Größe <select id="n-size"><option value="pagerank">PageRank</option><option value="supportIn">erhaltene Unterstützungen</option><option value="partners">Partner*innen</option></select></label>
+        <label>Name suchen <input id="n-search" type="search" placeholder="mind. 2 Zeichen"></label>
+      </div>
+      <div id="n-matches" class="matches"></div>
+      <div id="n-marked" class="matches"></div>
+      <div class="canvas-wrap">
+        <canvas id="n-canvas"></canvas>
+        <div id="n-tip" class="tip" hidden></div>
+        <p id="n-loading" class="loading" hidden>Berechne Layout …</p>
+      </div>
+      <div id="n-legend" class="legend"></div>
+      <div id="n-info"></div>
+      <p class="hint">Verbindung A–B: A hat einen Antrag oder ÄA von B unterstützt oder umgekehrt; Stärke = Zahl solcher
+        Unterstützungen. Gezeigt werden die am stärksten verbundenen Akteure. Gruppen: Louvain-Verfahren; Zusammenhalt = wie
+        gleich die Gruppe in vier weiteren Durchläufen herauskommt (1 = immer gleich, unter 0,5 unsicher). PageRank: wer von
+        gut unterstützten Akteuren unterstützt wird, zählt mehr (1 = Durchschnitt). Vermittlung: wie oft jemand auf kürzesten
+        Wegen zwischen anderen liegt. Anträge von Gremien haben keine Unterstützenden, Gremien kommen im Netz deshalb nicht vor.
+        Klick auf einen Punkt zeigt das Umfeld, Mausrad zoomt.</p>
+      <h3>Gruppen</h3>
+      <div id="t-groups"></div>
+      <h3>Zentrale Akteure nach <select id="n-rank"><option value="pagerank">PageRank</option><option value="betweenness">Vermittlung</option><option value="partners">Partner*innen</option><option value="supportIn">erhaltenen Unterstützungen</option></select></h3>
+      <div id="t-central"></div>
+    </div>
   </section>
 </main>
 
@@ -67,6 +95,8 @@
     speichert nichts. Wer das Tool benutzt, ist für die eigene Auswertung selbst verantwortlich.</p>
   <p>Inoffiziell, nicht verbunden mit Antragsgrün. Lizenz AGPL-3.0.</p>
 </footer>
+<script src="vendor/d3.min.js"></script>
 <script src="app.js"></script>
+<script src="netz.js"></script>
 </body>
 </html>

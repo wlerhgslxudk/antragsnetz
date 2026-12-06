@@ -11,6 +11,7 @@ import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from netz import network
 from scrape import read_event, resource
 
 HOST = "127.0.0.1"
@@ -31,6 +32,9 @@ def run(url: str) -> None:
             state.update(done=done, total=total)
     try:
         data = read_event(url, progress)
+        with lock:
+            state.update(phase="network")
+        data["net"] = network(data)
         with lock:
             state.update(phase="done", data=data)
     except Exception as exc:  # shown to the user, the program keeps running
@@ -91,7 +95,7 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", 0))
             url = json.loads(self.rfile.read(length) or b"{}").get("url", "")
             with lock:
-                if state["phase"] == "running":
+                if state["phase"] in ("running", "network"):
                     return self.json({"error": "Es läuft bereits eine Abfrage."}, 409)
                 state.update(phase="running", done=0, total=0, error="", data=None)  # previous event is dropped
             threading.Thread(target=run, args=(url,), daemon=True).start()
