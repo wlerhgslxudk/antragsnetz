@@ -35,7 +35,7 @@
   im selben Kreis → sonst nur Land, nie geraten. Bindestrich-Teile nur, wenn jeder Teil ein Ort ist
   (Landschaftsnamen wie Odenwald-Kraichgau führten sonst in falsche Länder).
 - `regionen_korrekturen.csv`: 7 Einträge (KV Frankfurt, drei KVs im Rhein-Neckar-Kreis, Erzgebirge, OHV, RV Hannover)
-  – vom Nutzer gegenzuprüfen.
+  – am 2026-12-06 mit dem Nutzer gegen Quellen (Satzung, Wahlkreise, Schreibweisen in den Daten) geprüft und bestätigt.
 - 52bdk (Cache): 99,0 % der Personen mit Kreis, 0,7 % nur Land, 0,3 % nicht zugeordnet.
 - Reiter „Regionen“: Karte (je 100.000 Einw. / absolut, Linien zwischen Kreisen), Top-Kreise, Länder, Ost/West,
   Kreistyp, „Bleibt Unterstützung in der Region?“ (beobachtet vs. zufällig), Zuordnungsgüte, offene KV-Angaben.
@@ -60,3 +60,11 @@
 - GitHub-Repo anlegen (öffentlich, 2FA), pushen, Release v0.1.0 unsigniert
   (SignPath verlangt ein bestehendes Release), Antrag unter https://signpath.org/apply, danach Variablen
   SIGNPATH_ORGANIZATION_ID/PROJECT_SLUG/POLICY_SLUG und Secret SIGNPATH_API_TOKEN setzen.
+
+## 2026-12-06: Release v0.1.0 und SignPath-Antrag
+
+- Repo öffentlich: https://github.com/wlerhgslxudk/antragsnetz, Release v0.1.0 (Windows unsigniert, macOS), Actions-Lauf
+  grün inkl. Starttest auf beiden Systemen. Release-Beschreibung mit SignPath-Hinweis vom Nutzer ergänzt.
+- SignPath-Antrag vom Nutzer gestellt (Kategorie Productivity). Schwachpunkt: Reputation (Projekt neu).
+  Nach Zusage: Variablen SIGNPATH_ORGANIZATION_ID/PROJECT_SLUG/POLICY_SLUG + Secret SIGNPATH_API_TOKEN, Artefakt-
+  Konfiguration aus `signpath/` in SignPath eintragen, dann signiertes v0.1.1.

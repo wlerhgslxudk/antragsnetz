@@ -1,8 +1,8 @@
-text,ags,land,hinweis
-KV Frankfurt,06412,,Frankfurt am Main (Frankfurt/Oder heißt in Antragsgrün „Frankfurt (Oder)“)
-KV Neckar-Bergstraße,08226,,KV im Rhein-Neckar-Kreis (Weinheim/Schriesheim)
-KV Kurpfalz-Hardt,08226,,KV im Rhein-Neckar-Kreis (Schwetzingen/Hockenheim)
-KV Odenwald-Kraichgau,08226,,KV im Rhein-Neckar-Kreis (Sinsheim/Eberbach)
-KV Erzgebirge,14521,,Erzgebirgskreis
-KV OHV,12065,,Oberhavel
-RV Hannover,03241,,Region Hannover
+text,ags,land,hinweis,geprueft
+KV Frankfurt,06412,,Frankfurt am Main (Frankfurt/Oder schreibt sich in Antragsgrün „KV Frankfurt-Oder“),2026-12-06
+KV Neckar-Bergstraße,08226,,KV im Rhein-Neckar-Kreis (Sitz Weinheim laut Satzung),2026-12-06
+KV Kurpfalz-Hardt,08226,,KV im Rhein-Neckar-Kreis (Wahlkreis Schwetzingen),2026-12-06
+KV Odenwald-Kraichgau,08226,,KV im Rhein-Neckar-Kreis (Wahlkreis Sinsheim),2026-12-06
+KV Erzgebirge,14521,,Erzgebirgskreis,2026-12-06
+KV OHV,12065,,Oberhavel (Kfz-Kennzeichen OHV),2026-12-06
+RV Hannover,03241,,Regionsverband Hannover = Region Hannover,2026-12-06
