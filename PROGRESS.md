@@ -102,3 +102,12 @@
   war eine Unix-Programmdatei ohne Endung; beim Herunterladen geht das Ausführungsrecht verloren, Finder öffnet sie
   in TextEdit. Jetzt: `Antragsnetz.app` (PyInstaller `--windowed`, ohne Dock-Symbol, ad-hoc neu signiert) als
   `antragsnetz-macos.zip` (ditto, behält Rechte). Starttest läuft gegen die entpackte App. Noch nicht in CI gelaufen.
+
+## 2026-12-07: SignPath abgelehnt
+
+- SignPath Foundation hat den Antrag abgelehnt: zu wenig öffentliche Sichtbarkeit (Sterne, Forks, Erwähnungen,
+  institutioneller Rückhalt). Neuer Antrag möglich, sobald das Projekt bekannter ist; alternativ bezahltes SignPath-Abo.
+- README korrigiert: keine Aussage mehr, das Programm werde über SignPath signiert. Signierschritt im Workflow bleibt
+  vorbereitet, läuft aber nur mit gesetzten Variablen.
+- Offen (Nutzerentscheidung): Weg zur Windows-Signatur (Microsoft Store/MSIX, Certum-Open-Source-Zertifikat, später
+  erneut SignPath) oder unsigniert lassen.

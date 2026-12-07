@@ -19,10 +19,10 @@ stellt, wer sie unterstützt, und wie das zusammenhängt.
 Python wird nicht benötigt.
 
 **Beim ersten Start:**
-- Windows: Das Programm wird über die SignPath Foundation signiert (siehe [Code signing policy](#code-signing-policy)).
-  Solange ein Release noch nicht signiert ist, blockiert der intelligente App-Schutz von Windows 11
-  („Smart App Control“) das Programm ganz; ohne diesen Schutz erscheint „Der Computer wurde durch Windows
-  geschützt“ → *Weitere Informationen* → *Trotzdem ausführen*.
+- Windows: Das Programm ist (noch) nicht signiert. Ist der intelligente App-Schutz von Windows 11
+  („Smart App Control“) eingeschaltet, blockiert er es ganz; dann geht nur der Start mit Python (siehe
+  *Entwicklung*). Ohne diesen Schutz erscheint „Der Computer wurde durch Windows geschützt“ →
+  *Weitere Informationen* → *Trotzdem ausführen*.
 - macOS (nur Apple-Chip, M1 oder neuer): Das Programm ist nicht von Apple beglaubigt. Nach dem ersten
   Startversuch unter *Systemeinstellungen → Datenschutz & Sicherheit* auf *Dennoch öffnen* klicken. Das Programm
   hat kein Symbol im Dock; beendet wird es über **Beenden** auf der Seite oder indem man den Tab schließt.
@@ -50,16 +50,9 @@ besonders geschützte Daten (Art. 9 DSGVO). Antragsnetz ist deshalb bewusst auf 
 Arbeitsspeicher beschränkt. **Wer das Programm benutzt, ist für die eigene Auswertung selbst verantwortlich.**
 Bitte keine Ergebnisse mit Namen weiterverbreiten, ohne das geprüft zu haben.
 
-## Code signing policy
+## Datenschutz der Software
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)
-
-- Signiert wird nur das Windows-Programm `antragsnetz-windows.exe`, automatisch gebaut von GitHub Actions aus
-  diesem Repository (`.github/workflows/release.yml`). Jede Signatur wird vorher von Hand freigegeben.
-- Committers and reviewers: [Mitglieder dieses Repositorys](https://github.com/wlerhgslxudk/antragsnetz/graphs/contributors)
-- Approvers: [wlerhgslxudk](https://github.com/wlerhgslxudk)
-
-Datenschutz/Privacy: This program will not transfer any information to other networked systems unless
+Privacy: This program will not transfer any information to other networked systems unless
 specifically requested by the user or the person installing or operating it. (Antragsnetz ruft nur die
 Antragsgrün-Seite ab, deren Link du eingibst.)
 
@@ -72,8 +65,8 @@ pip install pytest && pytest
 ```
 
 Die Windows- und macOS-Programme baut und testet GitHub Actions (`.github/workflows/release.yml`), sobald ein
-Tag `v*` gepusht wird (Test: `python tools/smoke_test.py <programm>`). Das Windows-Programm wird signiert, sobald
-die SignPath-Variablen im Repository gesetzt sind; die Vorlage der Artefakt-Konfiguration liegt in `signpath/`.
+Tag `v*` gepusht wird (Test: `python tools/smoke_test.py <programm>`). Ein Signierschritt über SignPath ist vorbereitet
+(läuft nur, wenn die SignPath-Variablen im Repository gesetzt sind; Vorlage in `signpath/`), wird derzeit aber nicht genutzt.
 Das Programm nutzt außer `beautifulsoup4` und `networkx` (reines Python) nur die Standardbibliothek, damit keine
 unsignierten Fremd-Binärdateien im Paket landen.
 
