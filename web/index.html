@@ -45,9 +45,21 @@
       <div id="cards" class="cards"></div>
       <p id="skipped" class="hint"></p>
 
+      <h3>Person oder Gremium finden</h3>
+      <input id="p-search" type="search" placeholder="Name oder KV, mind. 2 Zeichen">
+      <div id="p-matches" class="matches"></div>
+      <div id="profile"></div>
+
+      <h3>Aktivste Beteiligte</h3>
+      <div class="controls">
+        <label>Suche <input id="a-search" type="search" placeholder="Name oder KV"></label>
+        <label>Art <select id="a-type"><option value="all">alle</option><option value="person">Personen</option><option value="gremium">Gremien</option></select></label>
+      </div>
+      <div id="t-active"></div>
+
       <div class="grid">
-        <div><h3>Meiste eigene Anträge und ÄA</h3><ol id="top-initiators" class="ranking"></ol></div>
-        <div><h3>Meiste Unterstützungen</h3><ol id="top-supporters" class="ranking"></ol></div>
+        <div><h3>Häufig gemeinsam als Antragsteller*innen</h3><div id="t-pairs"></div>
+          <p class="hint">Zwei Personen, die zusammen Anträge oder ÄA stellen; Zahl = gemeinsame Einträge.</p></div>
         <div><h3>Anträge mit den meisten ÄA</h3><ol id="top-motions" class="ranking"></ol></div>
       </div>
 
@@ -89,7 +101,7 @@
 
     <div id="regions" class="panel" data-panel hidden>
       <div class="controls">
-        <label>Karte <select id="r-metric"><option value="rate">Beteiligte je 100.000 Einwohner*innen</option><option value="count">Beteiligte absolut</option></select></label>
+        <label>Karte <select id="r-metric"><option value="rate">Beteiligte je 100.000 Einwohner*innen</option><option value="count">Beteiligte absolut</option><option value="branch">Anträge von Kreis- und Ortsverbänden</option></select></label>
         <label><input id="r-links" type="checkbox"> Unterstützung zwischen Kreisen</label>
         <label>ab <input id="r-min" type="number" min="1" value="10" class="small"> Unterstützungen</label>
       </div>
@@ -98,10 +110,9 @@
         <div><h3>Kreise mit den meisten Beteiligten</h3><div id="r-top"></div></div>
       </div>
       <p id="r-quality" class="hint"></p>
-      <h3>Länder</h3>
-      <div id="r-laender"></div>
+      <div id="r-laender-box"><h3>Länder</h3><div id="r-laender"></div></div>
       <div class="grid">
-        <div><h3>Ost und West</h3><div id="r-ostwest"></div></div>
+        <div id="r-ostwest-box"><h3>Ost und West</h3><div id="r-ostwest"></div></div>
         <div><h3>Stadt und Land</h3><div id="r-kreistyp"></div></div>
       </div>
       <h3>Bleibt Unterstützung in der Region?</h3>
@@ -111,7 +122,7 @@
         Faktor über 1 = Unterstützung bleibt häufiger in der Region als zufällig.</p>
       <div id="r-open"></div>
       <p class="hint">Personen werden über ihren KV einem Kreis zugeordnet: Kreisname, Gemeindename oder eine kleine
-        Korrekturliste. Ist der Kreis nicht eindeutig, zählt nur das Land, es wird nicht geraten. Gremien haben keine Region.
+        Korrekturliste. Ist der Kreis nicht eindeutig, zählt nur das Land, es wird nicht geraten. Kreis- und Ortsverbände werden über ihren Namen verortet, andere Gremien (z. B. Landesarbeitsgemeinschaften) haben keine Region. Kommen fast alle aus einem Bundesland (z. B. bei einem Landesparteitag), zeigt die Seite nur dieses Land.
         Kreisgrenzen und Gemeindenamen © GeoBasis-DE / BKG (2025), Einwohnerzahlen und Kreistypen BBSR (2025),
         Datenlizenz Deutschland – Namensnennung 2.0.</p>
     </div>

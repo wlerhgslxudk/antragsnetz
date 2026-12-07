@@ -73,3 +73,11 @@ def test_start_page_line_drops_status_note_but_keeps_womens_share():
     assert entries[0]["info"] == "BAG Test (dort beschlossen am: 01.10.2026) (Frauenanteil: 40%)"
     women, people = scrape.initiators(entries[0]["info"])
     assert women == 40 and [(p["name"], p["type"], p["role"]) for p in people] == [("BAG Test", "gremium", 1)]
+
+
+def test_initiators_listed_line_by_line_and_body_lists():
+    html = ('<table class="motionDataTable"><tr><th>Antragsteller*innen:</th><td>Erika Muster <small>(KV Bonn)</small><br/>'
+            'Max Probe <small>(KV Köln)</small><br/>Erika Muster <small>(KV Bonn)</small></td></tr></table>')
+    _, people = scrape.parse_detail(html)
+    assert [(p["name"], p["kv"]) for p in people] == [("Erika Muster", "KV Bonn"), ("Max Probe", "KV Köln")]
+    assert scrape.split_initiators("Ortsverband Köln-Kalk , Kreisverband Köln", "gremium") == ["Ortsverband Köln-Kalk", "Kreisverband Köln"]

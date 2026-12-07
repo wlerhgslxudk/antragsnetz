@@ -12,7 +12,6 @@ const NODE_R = [1.5, 12];
 const EGO_PARTNERS = 10;
 const HIT_PX = 8;
 const FADE = 0.12;
-const MIN_SEARCH = 2;
 const MARK_MAX_MATCHES = 12;
 const CENTRAL_N = 15;
 const METRIC_LABEL = { pagerank: "PageRank", betweenness: "Vermittlung", partners: "Partner*innen", supportIn: "erhaltene Unterstützungen" };
@@ -264,7 +263,7 @@ function renderNetInfo() {
     else if (E[j + 1] === k) partners.push([E[j], E[j + 2]]);
   }
   partners.sort((x, y) => y[1] - x[1]);
-  $("n-info").innerHTML = `<p>${actorButton(k)} · Gruppe ${net.group[k] + 1} · PageRank ${net.pagerank[k].toFixed(2).replace(".", ",")} · ${fmt(net.partners[k])} Partner*innen · ${fmt(net.supportIn[k])} erhaltene Unterstützungen</p>
+  $("n-info").innerHTML = `<p>${actorButton(k)} · <button type="button" class="link" data-profile="${k}">Profil</button> · Gruppe ${net.group[k] + 1} · PageRank ${net.pagerank[k].toFixed(2).replace(".", ",")} · ${fmt(net.partners[k])} Partner*innen · ${fmt(net.supportIn[k])} erhaltene Unterstützungen</p>
     <p class="hint">Stärkste Verbindungen (ab Stärke ${net.minEdge}): ${partners.slice(0, EGO_PARTNERS).map(([p, w]) => `${actorButton(p)} (${fmt(w)})`).join(", ") || "keine"}</p>`;
 }
 

@@ -47,3 +47,19 @@ def test_assign_sets_district_only_when_sure():
     a, b, g = data["actors"]
     assert data["kreise"][a["kreis"]]["name"] == "Ortenaukreis"
     assert (b["kreis"], b["land"]) == (None, "08") and (g["kreis"], g["land"]) == (None, "")
+
+
+def test_branches_are_located_by_name_and_other_bodies_not():
+    data = {"actors": [{"name": "KV Warendorf KMV", "kv": "", "type": "gremium"}, {"name": "LAG Umwelt", "kv": "", "type": "gremium"},
+                       {"name": "A", "kv": "KV Ortenau", "type": "person"}]}
+    regionen.assign(data)
+    branch, lag, _ = data["actors"]
+    assert data["kreise"][branch["kreis"]]["name"] == "Warendorf" and lag["kreis"] is None and lag["regQ"] == ""
+
+
+def test_state_level_event_reads_ambiguous_places_inside_the_state():
+    persons = [{"name": f"P{i}", "kv": kv, "type": "person"} for i, kv in enumerate(["KV Köln", "KV Münster", "KV Essen", "KV Bonn", "KV Ortenau"])]
+    data = {"actors": persons + [{"name": "OV Bergheim", "kv": "", "type": "gremium"}]}
+    regionen.assign(data)
+    assert data["focusLand"] == "05" and data["kreise"][data["actors"][-1]["kreis"]]["name"] == "Rhein-Erft-Kreis"
+    assert R.match("OV Bergheim") == ("", "", "mehrdeutig")  # without the event's state: Bergheim exists in NRW and Bavaria

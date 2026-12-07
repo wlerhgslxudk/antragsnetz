@@ -25,7 +25,8 @@ RETRY_PAUSE_SECONDS = 10  # one more try per page after a pause, e.g. when the n
 PARSER = "html.parser"
 DETAIL_PARTS = SoupStrainer(["h1", "h2", "table", "section"])  # halves parsing time of the large pages
 
-ORG_PREFIX = r"(?:BAG|LAG|BAK|KV|LV|OV|Bundes|GRÜNE|Grüne|Antragskommission)"
+ORG_PREFIX = (r"(?:BAG|LAG|BAK|KV|LV|OV|SV|RV|Bundes|GRÜNE|Grüne|Antragskommission|Kreisverband|Ortsverband|"
+              r"Stadtverband|Regionalverband|Bezirksverband|Landes\w*)")
 RESOLUTION_RE = re.compile(r"\(dort beschlossen am: ([\d.]+)\)")
 MORE_RE = re.compile(r"\s*und \d+ weitere Antragsteller\*innen")
 QUOTA_RE = re.compile(r"\s*\(Frauenanteil: (\d+)%\)")
@@ -141,7 +142,7 @@ def parse_index(html: str, page_url: str) -> tuple[str, list[dict]]:
 
 def split_initiators(raw: str, actor_type: str) -> list[str]:
     """Persons split after a closing KV bracket; bodies at '|' or before an org prefix."""
-    sep = r"(?<=\)),\s*" if actor_type == "person" else r"\s*\|\s*|,\s*(?=" + ORG_PREFIX + r"\b)"
+    sep = r"(?<=\))\s*,\s*" if actor_type == "person" else r"\s*\|\s*|\s*,\s*(?=" + ORG_PREFIX + r"\b)"
     return [p.strip() for p in re.split(sep, raw) if p.strip()]
 
 
@@ -183,6 +184,8 @@ def parse_detail(html: str) -> tuple[dict, list[dict]]:
     if init_td is None:
         raise NoInitiators(text(rows.get("Status")))
 
+    for br in init_td.find_all("br"):  # some sites list initiators line by line instead of comma-separated
+        br.replace_with(", ")
     women, people = initiators(text(init_td))
     meta = {
         "application": bool(APPLICATION_RE.match(text(soup.h1)))

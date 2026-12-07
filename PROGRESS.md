@@ -78,3 +78,20 @@
 - Live 52bdk: 800 von 970 Einträgen nach 201 s (vorher 7,7 min für alle); der Rest hing, weil der Rechner in den
   Standby ging (Nutzer). Deshalb: `awake.py` verhindert Standby während eines Laufs (Windows SetThreadExecutionState,
   macOS caffeinate; Deckel zu / manueller Standby bleibt möglich), und jede Seite wird nach 10 s Pause einmal neu versucht.
+
+## 2026-12-07: Allgemeiner für andere Veranstaltungen (Test: LDK NRW), Überblick wie im alten Tool
+
+- Testfall https://gruene-nrw.antragsgruen.de/ (Startseite = Veranstaltung ldk26-02, 1.242 Einträge): läuft live in
+  ~5 min durch. Funde und Änderungen:
+  - Antragsteller*innen stehen dort zeilenweise (`<br>`) statt mit Komma → wurden zu einer „Person“ verklebt; jetzt getrennt.
+  - Gremien-Listen mit „ , “ und weiteren Präfixen (Kreisverband, Ortsverband, Landes…) werden getrennt.
+  - Kreis- und Ortsverbände als Antragsteller werden über ihren Namen verortet (Zusätze wie „KMV“ entfernt);
+    LAGs, Landesvorstand usw. bleiben ohne Region. Neue Kartenansicht „Anträge von Kreis- und Ortsverbänden“.
+  - „OV Köln-Kalk“: Stadtteil einer kreisfreien Stadt → diese Stadt (nur wenn der erste Teil eine kreisfreie Stadt ist).
+  - Landesweite Veranstaltung wird erkannt (≥ 80 % der verorteten Personen aus einem Land): Karte nur dieses Land,
+    Länder- und Ost/West-Tabelle ausgeblendet, mehrdeutige Orte innerhalb des Landes gelesen (OV Bergheim → Rhein-Erft).
+  - NRW-Ergebnis: 99,7 % der Personen mit Kreis; 52bdk-Cache weiterhin identisch.
+- Standby: moderner Standby (S0) schläft bei dunklem Bildschirm ein → `awake.py` hält jetzt auch den Bildschirm an.
+- Überblick: Person/Gremium finden mit Profil (gemeinsam unter Anträgen, unterstützt, wird unterstützt von, Einträge),
+  „Aktivste Beteiligte“ (durchsuchbar, nach Art filterbar), „Häufig gemeinsam als Antragsteller*innen“ (Personenpaare).
+  Weggelassen: alles, was mehrere Veranstaltungen oder Erfolgswerte braucht.
