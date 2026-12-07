@@ -109,5 +109,5 @@
   institutioneller Rückhalt). Neuer Antrag möglich, sobald das Projekt bekannter ist; alternativ bezahltes SignPath-Abo.
 - README korrigiert: keine Aussage mehr, das Programm werde über SignPath signiert. Signierschritt im Workflow bleibt
   vorbereitet, läuft aber nur mit gesetzten Variablen.
-- Offen (Nutzerentscheidung): Weg zur Windows-Signatur (Microsoft Store/MSIX, Certum-Open-Source-Zertifikat, später
-  erneut SignPath) oder unsigniert lassen.
+- Entscheidung Nutzer (2026-12-07): vorerst unsigniert lassen (Weg D). Später ggf. Microsoft Store/MSIX (vorher prüfen,
+  ob Smart App Control Store-Apps durchlässt) oder erneuter SignPath-Antrag, sobald das Projekt sichtbarer ist.
