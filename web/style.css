@@ -97,3 +97,6 @@ th[aria-sort="descending"]::after { content: " ▼"; }
 .heat-4 { background: color-mix(in srgb, var(--series-1) 62%, transparent); }
 .heat-5 { background: color-mix(in srgb, var(--series-1) 80%, transparent); color: var(--bg); }
 .heat.own { outline: 1.5px solid var(--fg); }
+.chart-wrap { position: relative; }
+.chart-wrap svg { display: block; width: 100%; height: auto; }
+.legend svg { vertical-align: middle; }

@@ -204,6 +204,7 @@ function render(d) {
   OV = buildIndex(d, initCount, suppCount);
   renderActive();
   renderPairs();
+  renderConcentration();
   $("p-search").value = "";
   $("p-matches").replaceChildren();
   $("profile").replaceChildren();
@@ -274,6 +275,81 @@ function renderPairs() {
     const [a, b] = key.split("|").map(Number);
     return [profileButton(a), profileButton(b), n];
   }), [2], { empty: "Keine Personen, die mehr als einen Eintrag gemeinsam gestellt haben." });
+}
+
+const CONC_TOPS = [0.01, 0.05, 0.1];
+const CONC_POINTS = 200; // points per curve
+const CONC_W = 520;
+const CONC_H = 330;
+const CONC_M = { top: 12, right: 16, bottom: 40, left: 48 };
+const CONC_DASH = ["", "7 4", "2 3"]; // second encoding next to colour
+
+/** How unevenly activity is spread: share held by the most active, Gini and a concentration curve. */
+function renderConcentration() {
+  const values = (m) => [...m.values()].filter((v) => v > 0).sort((x, y) => y - x);
+  const supportIn = DATA.net.support.supportIn;
+  const measures = [
+    ["eigene Anträge/ÄA", "Antragsteller*innen", values(OV.initCount)],
+    ["Unterstützungen gegeben", "Unterstützer*innen", values(OV.suppCount)],
+    ["Unterstützungen unter eigenen Anträgen", "Antragsteller*innen", values(new Map(supportIn.map((v, a) => [a, v])))],
+  ].filter(([, , v]) => v.length);
+  const topShare = (v, p) => d3.sum(v.slice(0, Math.max(1, Math.ceil(p * v.length)))) / d3.sum(v);
+  const gini = (v) => { // v sorted descending
+    const n = v.length;
+    const total = d3.sum(v);
+    return n < 2 || !total ? 0 : d3.sum(v, (x, i) => (2 * (n - i) - n - 1) * x) / (n * total);
+  };
+  const cell = (x) => ({ sort: x, html: pct(x) });
+  showTable($("t-conc"), ["Maß", "Akteure", ...CONC_TOPS.map((p) => `aktivste ${pct(p)}`), "Gini"],
+    measures.map(([label, who, v]) => [label, { sort: v.length, html: `${fmt(v.length)} ${escapeHtml(who)}` },
+      ...CONC_TOPS.map((p) => cell(topShare(v, p))), { sort: gini(v), html: numText(Math.round(gini(v) * 100) / 100) }]), [1, 2, 3, 4, 5]);
+  drawConcentration(measures);
+}
+
+function drawConcentration(measures) {
+  const colors = ["--series-1", "--series-2", "--series-3"].map(css);
+  const curves = measures.map(([label, , v]) => {
+    const total = d3.sum(v);
+    const cum = d3.cumsum(v);
+    const step = Math.max(1, Math.floor(v.length / CONC_POINTS));
+    const pts = [[0, 0]];
+    for (let i = step - 1; i < v.length; i += step) pts.push([(i + 1) / v.length, cum[i] / total]);
+    if (pts.at(-1)[0] < 1) pts.push([1, 1]);
+    return { label, pts };
+  });
+  const x = d3.scaleLinear([0, 1], [CONC_M.left, CONC_W - CONC_M.right]);
+  const y = d3.scaleLinear([0, 1], [CONC_H - CONC_M.bottom, CONC_M.top]);
+  const line = d3.line((p) => x(p[0]), (p) => y(p[1]));
+  const ticks = [0, 0.25, 0.5, 0.75, 1];
+  const muted = css("--muted");
+  const grid = css("--line");
+  $("c-chart").innerHTML = `<svg viewBox="0 0 ${CONC_W} ${CONC_H}" role="img" aria-label="Konzentrationskurven">
+    ${ticks.map((t) => `<line x1="${x(0)}" x2="${x(1)}" y1="${y(t)}" y2="${y(t)}" stroke="${grid}"/>
+      <text x="${x(0) - 6}" y="${y(t)}" text-anchor="end" dominant-baseline="middle" fill="${muted}" font-size="11">${pct(t)}</text>
+      <text x="${x(t)}" y="${y(0) + 16}" text-anchor="middle" fill="${muted}" font-size="11">${pct(t)}</text>`).join("")}
+    <text x="${x(0.5)}" y="${CONC_H - 4}" text-anchor="middle" fill="${muted}" font-size="11">Anteil der Akteure, aktivste zuerst</text>
+    <line x1="${x(0)}" y1="${y(0)}" x2="${x(1)}" y2="${y(1)}" stroke="${muted}" stroke-dasharray="3 4"/>
+    <text x="${x(0.62)}" y="${y(0.58)}" fill="${muted}" font-size="11" transform="rotate(-31 ${x(0.62)} ${y(0.58)})">gleich verteilt</text>
+    ${curves.map((c, i) => `<path d="${line(c.pts)}" fill="none" stroke="${colors[i]}" stroke-width="2" stroke-dasharray="${CONC_DASH[i]}"/>`).join("")}
+    <line id="c-cross" y1="${y(0)}" y2="${y(1)}" stroke="${muted}" visibility="hidden"/>
+    <rect id="c-hit" x="${x(0)}" y="${y(1)}" width="${x(1) - x(0)}" height="${y(0) - y(1)}" fill="transparent"/></svg>
+    <div class="legend">${curves.map((c, i) => `<span><svg width="26" height="10" aria-hidden="true"><line x1="0" x2="26" y1="5" y2="5" stroke="${colors[i]}" stroke-width="2" stroke-dasharray="${CONC_DASH[i]}"/></svg> ${escapeHtml(c.label)}</span>`).join("")}</div>
+    <div id="c-tip" class="tip" hidden></div>`;
+  const svg = $("c-chart").querySelector("svg");
+  const at = (pts, px) => pts[Math.max(0, d3.bisector((p) => p[0]).left(pts, px))][1];
+  $("c-hit").addEventListener("mousemove", (ev) => {
+    const r = svg.getBoundingClientRect();
+    const px = Math.min(1, Math.max(0, x.invert(((ev.clientX - r.left) / r.width) * CONC_W)));
+    $("c-cross").setAttribute("x1", x(px));
+    $("c-cross").setAttribute("x2", x(px));
+    $("c-cross").setAttribute("visibility", "visible");
+    const tip = $("c-tip");
+    tip.innerHTML = `<strong>Die aktivsten ${pct(px)}</strong><br>${curves.map((c) => `${escapeHtml(c.label)}: ${pct(at(c.pts, px))}`).join("<br>")}`;
+    tip.style.left = `${Math.min(ev.clientX - r.left + 12, r.width - 260)}px`;
+    tip.style.top = `${ev.clientY - r.top + 12}px`;
+    tip.hidden = false;
+  });
+  $("c-hit").addEventListener("mouseleave", () => { $("c-tip").hidden = true; $("c-cross").setAttribute("visibility", "hidden"); });
 }
 
 function renderMatches(q) {

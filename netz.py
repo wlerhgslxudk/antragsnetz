@@ -1,6 +1,7 @@
 """Two networks of the one event read by scrape.read_event.
 
 support  Edge A–B: A supported an entry initiated by B, or the other way round; w = number of such supports.
+mutual   Edge A–B: A supported an entry initiated by B and B one initiated by A; w = supports both ways together.
 cosign   Edge A–B: A and B are both on the same entry (initiator or supporter); w = number of shared entries,
          only pairs with at least MIN_SHARED of them (two people on one long list say little).
 Closeness s of a cosign edge (0–1, Jaccard): w / (entries of A + entries of B – w), i.e. the share of everything
@@ -15,7 +16,7 @@ Per actor (index into data["actors"]):
   cosign only:  entries = number of entries signed
 per group: size and cohesion = mean best Jaccard overlap with further Louvain runs (1 = stable);
 edges for drawing, flat with actor indices and `stride` numbers per edge: support [a, b, w, ...] from weight
-MIN_EDGE on, cosign [a, b, w, s, ...].
+MIN_EDGE on, mutual [a, b, w, ...] all pairs, cosign [a, b, w, s, ...].
 """
 from collections import Counter, defaultdict
 from itertools import combinations
@@ -80,8 +81,7 @@ def fill_groups(net: dict, g: nx.Graph, weight: str) -> None:
                      "cohesion": [round(sum(best(grp, run) for run in runs) / len(runs), 3) for grp in groups]}
 
 
-def support_network(parts: list[list[int]], n: int) -> dict:
-    directed = supports(parts)
+def support_network(directed: Counter, n: int) -> dict:
     net = {"group": [None] * n, "partners": [0] * n, "supportIn": [0] * n, "pagerank": [0] * n,
            "betweenness": [0] * n, "groups": {"size": [], "cohesion": []}, "edges": [], "minEdge": MIN_EDGE, "stride": 3}
     if not directed:
@@ -99,6 +99,17 @@ def support_network(parts: list[list[int]], n: int) -> dict:
         net["pagerank"][v] = round(pr[v] * len(nodes), DIGITS)
         net["betweenness"][v] = round(bt[v], DIGITS)
     net["edges"] = [x for a, b, w in g.edges(data="weight") if w >= MIN_EDGE for x in (a, b, w)]
+    return net
+
+
+def mutual_network(directed: Counter, n: int) -> dict:
+    net = {"group": [None] * n, "partners": [0] * n, "groups": {"size": [], "cohesion": []}, "edges": [], "minEdge": 1, "stride": 3}
+    g = nx.Graph()
+    g.add_weighted_edges_from((a, b, w + directed[(b, a)]) for (a, b), w in directed.items() if a < b and (b, a) in directed)
+    if not g.number_of_edges():
+        return net
+    fill_groups(net, g, "weight")
+    net["edges"] = [x for a, b, w in g.edges(data="weight") for x in (a, b, w)]
     return net
 
 
@@ -124,4 +135,6 @@ def cosign_network(parts: list[list[int]], n: int) -> dict:
 
 def network(data: dict) -> dict:
     n = len(data["actors"])
-    return {"support": support_network(data["parts"], n), "cosign": cosign_network(data["parts"], n)}
+    directed = supports(data["parts"])
+    return {"support": support_network(directed, n), "mutual": mutual_network(directed, n),
+            "cosign": cosign_network(data["parts"], n)}

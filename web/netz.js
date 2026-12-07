@@ -65,6 +65,15 @@ const KIND = {
       .force("x", d3.forceX().strength(0.04)).force("y", d3.forceY().strength(0.04)),
   },
 };
+KIND.mutual = {
+  ...KIND.support,
+  label: "Gegenseitige Unterstützung",
+  minLabel: "mind. Unterstützungen (beide Richtungen)",
+  metrics: ["partners", "supportIn", "own", "bridge"],
+  topBy: "partners",
+};
+KIND.cosign.label = "Kozeichnung";
+KIND.support.label = "Unterstützung";
 const COLOR_MODES = { group: "Gruppe", role: "Rolle", ostwest: "Ost/West" };
 
 const NET = {
@@ -95,7 +104,7 @@ function setupNet() {
     if (at("#n-entry-clear")) showEntry(null);
   });
   let timer;
-  ["n-min", "n-max", "n-close", "n-init", "n-land"].forEach((id) => $(id).addEventListener("input", () => {
+  ["n-min", "n-max", "n-close", "n-init", "n-land", "n-core"].forEach((id) => $(id).addEventListener("input", () => {
     $("n-max-out").textContent = fmt(Number($("n-max").value));
     $("n-close-out").textContent = pct(Number($("n-close").value) / 100);
     clearTimeout(timer);
@@ -149,7 +158,8 @@ function setKind(kind) {
   $("n-close").value = 0;
   $("n-close-out").textContent = pct(0);
   $("n-size").innerHTML = options(k.metrics.filter((m) => m !== "bridge"), (m) => METRIC[m]);
-  document.querySelectorAll("#network [data-kind]").forEach((x) => { x.hidden = x.dataset.kind !== kind; });
+  document.querySelectorAll("#network [data-kind]").forEach((x) => { x.hidden = !x.dataset.kind.split(" ").includes(kind); });
+  $("n-pairs-title").textContent = kind === "cosign" ? "Engste Paare" : "Gegenseitige Paare";
   const E = net.edges;
   NET.edges = [];
   for (let j = 0; j < E.length; j += net.stride) NET.edges.push([E[j], E[j + 1], E[j + 2], net.stride === 4 ? E[j + 3] : null]);
@@ -174,6 +184,7 @@ async function renderNet() {
     maxN: Number($("n-max").value),
     onlyInit: $("n-init").value === "only",
     land: $("n-land-box").hidden ? "" : $("n-land").value,
+    core: Math.max(0, Number($("n-core").value) || 0),
   };
   const key = `${NET.kind}|${JSON.stringify(f)}`;
   if (key !== NET.viewKey) {
@@ -214,12 +225,41 @@ function linLog(links) {
   return force;
 }
 
+/** k-core number of every node (Batagelj–Zaversnik): the largest k such that it is in a part where all have >= k partners. */
+function coreNumbers(edges) {
+  const nb = new Map();
+  const link = (a, b) => { if (!nb.has(a)) nb.set(a, []); nb.get(a).push(b); };
+  edges.forEach(([a, b]) => { link(a, b); link(b, a); });
+  const deg = new Map([...nb].map(([v, ns]) => [v, ns.length]));
+  const bins = [];
+  deg.forEach((d, v) => { (bins[d] ??= new Set()).add(v); });
+  const core = new Map();
+  for (let d = 0; d < bins.length; d++) {
+    while (bins[d]?.size) {
+      const v = bins[d].values().next().value;
+      bins[d].delete(v);
+      core.set(v, d);
+      for (const u of nb.get(v)) {
+        const du = deg.get(u);
+        if (core.has(u) || du <= d) continue;
+        bins[du].delete(u);
+        deg.set(u, du - 1);
+        (bins[du - 1] ??= new Set()).add(u);
+      }
+    }
+  }
+  return core;
+}
+
 /** The most closely tied actors among the edges that pass the filters, laid out once per setting. */
 function buildView(f) {
   const own = NET.m.own;
   const inLand = (a) => !f.land || DATA.actors[a].land === f.land;
-  const kept = NET.edges.filter(([a, b, w, s]) => w >= f.minW && (s === null || s >= f.minS)
+  let kept = NET.edges.filter(([a, b, w, s]) => w >= f.minW && (s === null || s >= f.minS)
     && (!f.onlyInit || (own[a] && own[b])) && inLand(a) && inLand(b));
+  const core = coreNumbers(kept);
+  const maxCore = d3.max(core.values()) || 0;
+  if (f.core) kept = kept.filter(([a, b]) => core.get(a) >= f.core && core.get(b) >= f.core);
   const tie = KIND[NET.kind].tie;
   const strength = new Float64Array(DATA.actors.length);
   kept.forEach((e) => { strength[e[0]] += tie(e); strength[e[1]] += tie(e); });
@@ -241,7 +281,7 @@ function buildView(f) {
   for (let t = 0; t < NET_TICKS; t++) sim.tick();
   const byWidth = Array.from({ length: LINE_WIDTHS }, () => []);
   links.forEach((l) => byWidth[Math.min(LINE_WIDTHS - 1, Math.floor(l.p * LINE_WIDTHS))].push(l));
-  return { nodes, links, byWidth, nb, f, available: linked.length, quad: d3.quadtree(nodes, (d) => d.x, (d) => d.y), byActor };
+  return { nodes, links, byWidth, nb, f, maxCore, available: linked.length, quad: d3.quadtree(nodes, (d) => d.x, (d) => d.y), byActor };
 }
 
 function fitNet() {
@@ -418,7 +458,7 @@ function renderEntry() {
   $("n-entry").innerHTML = `<div class="profile"><p><strong>${escapeHtml(x.prefix || "–")}</strong> ${escapeHtml(entryTitle(e))}
     · ${fmt(signers.length)} Unterzeichnende, davon ${fmt(inView)} im Bild ·
     <button type="button" class="link" id="n-entry-clear">nicht mehr zeigen</button></p>
-    <p class="hint">Woher die Unterschriften kommen, nach Gruppen im Netz „${NET.kind === "cosign" ? "Kozeichnung" : "Unterstützung"}“.
+    <p class="hint">Woher die Unterschriften kommen, nach Gruppen im Netz „${KIND[NET.kind].label}“.
     Ein hoher Anteil einer Gruppe heißt: Der Eintrag kommt vor allem aus einem Lager.</p><div id="n-entry-t"></div></div>`;
   showTable($("n-entry-t"), ["Gruppe", "Unterzeichnende", "Anteil"], byGroup.map(([g, n]) => [
     g === null ? "nicht im Netz" : { sort: g + 1, html: `${groupLabel(g)} · ${groupButton(g)}` },
@@ -459,16 +499,18 @@ function renderNetLegend() {
     : mode === "ostwest" ? [sw("sw-1", "West"), sw("sw-2", "Ost"), sw("sw-3", "Berlin"), sw("sw-other", "unbekannt")]
       : [...NET.highlight.map((g, i) => sw(`sw-${i + 1}`, groupLabel(g))), sw("sw-other", "andere Gruppen")];
   if ($("n-init").value !== "none") items.push(sw("sw-ring", "Ring: hat eigene Anträge/ÄA (dicker = mehr)"));
-  const { nodes, links, f, available } = NET.view;
+  const { nodes, links, f, available, maxCore } = NET.view;
   const filter = [
     NET.kind === "cosign" ? `ab ${f.minW} gemeinsamen Einträgen${f.minS ? ` und ${pct(f.minS)} Enge` : ""}` : `ab Stärke ${f.minW}`,
     f.onlyInit ? "nur zwischen Antragsteller*innen" : "",
     f.land ? `nur ${NET.landName.get(f.land)}` : "",
+    f.core ? `nur Kern ab ${f.core} Partner*innen` : "",
   ].filter(Boolean).join(", ");
   const scope = !nodes.length ? " – keine Verbindungen mit diesen Einstellungen"
     : available <= f.maxN ? " (alle mit solchen Verbindungen)" : ` von ${fmt(available)} mit solchen Verbindungen`;
   $("n-legend").innerHTML = items.join("")
-    + `<span>${fmt(nodes.length)} Akteure${escapeHtml(scope)}, ${fmt(links.length)} Verbindungen ${escapeHtml(filter)} · Größe: ${escapeHtml(METRIC[$("n-size").value])}</span>`;
+    + `<span>${fmt(nodes.length)} Akteure${escapeHtml(scope)}, ${fmt(links.length)} Verbindungen ${escapeHtml(filter)} · Größe: ${escapeHtml(METRIC[$("n-size").value])}
+      · dichtester Kern: ${fmt(maxCore)} Partner*innen</span>`;
 }
 
 const closeText = (w, s) => (s === null ? fmt(w) : `${pct(s)}, ${fmt(w)} gemeinsam`);
@@ -595,20 +637,22 @@ function renderMatrix() {
   ], rows, { empty: `Keine Gruppen mit mindestens ${NET_MIN_GROUP} Mitgliedern.` });
 }
 
-/** Co-signing only: all pairs with at least n-min shared entries, closest first. */
+/** Co-signing: all pairs with at least n-min shared entries, closest first. Mutual support: all pairs, strongest first. */
 function renderClosePairs() {
-  if (NET.kind !== "cosign") return;
+  if (NET.kind === "support") return;
+  const cosign = NET.kind === "cosign";
   const minW = NET.view.f.minW;
   const group = curNet().group;
   dataTable($("t-close"), [
     { label: "Person", value: (e) => DATA.actors[e[0]].name, html: (e) => actorButton(e[0]) },
     { label: "Person", value: (e) => DATA.actors[e[1]].name, html: (e) => actorButton(e[1]) },
     { label: "Gruppe", value: (e) => (group[e[0]] === group[e[1]] ? groupLabel(group[e[0]]) : "verschiedene") },
-    { label: "gemeinsame Einträge", num: true, value: (e) => e[2] },
-    { label: "Enge", num: true, value: (e) => e[3], html: (e) => pct(e[3]) },
-  ], NET.edges.filter(([, , w]) => w >= minW).sort((x, y) => y[3] - x[3] || y[2] - x[2]),
-  { note: `<p class="hint">Paare mit mindestens ${fmt(minW)} gemeinsamen Einträgen (Einstellung oben), nach Enge, bei Gleichstand nach Zahl.
-    Paare mit 100 % und vielen Einträgen können auch dieselbe Person mit zwei KV-Schreibweisen sein.</p>` });
+    { label: cosign ? "gemeinsame Einträge" : "Unterstützungen (beide Richtungen)", num: true, value: (e) => e[2] },
+    ...(cosign ? [{ label: "Enge", num: true, value: (e) => e[3], html: (e) => pct(e[3]) }] : []),
+  ], NET.edges.filter(([, , w]) => w >= minW).sort((x, y) => (y[3] ?? 0) - (x[3] ?? 0) || y[2] - x[2]),
+  { note: cosign ? `<p class="hint">Paare mit mindestens ${fmt(minW)} gemeinsamen Einträgen (Einstellung oben), nach Enge, bei Gleichstand nach Zahl.
+    Paare mit 100 % und vielen Einträgen können auch dieselbe Person mit zwei KV-Schreibweisen sein.</p>`
+    : `<p class="hint">Paare, die gegenseitig Anträge oder ÄA der anderen Person unterstützt haben, ab ${fmt(minW)} Unterstützungen.</p>` });
 }
 
 setupNet();

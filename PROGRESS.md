@@ -166,3 +166,18 @@
 - Geprüft per Playwright mit 52bdk offline: alle Tabellen, Sortieren, Filter, Nachladen, Land, nur Antragsteller*innen,
   Antrag im Netz, Gruppenprofil, Umschalten; keine Konsolenfehler.
 - Offen (vorgeschlagen, noch nicht gebaut): Umfeld-Ansicht, Gegenseitigkeit, Unterstützungs-Pakete; Gephi-Abgleich 52. BDK.
+
+## 2026-12-07: Kern-Filter, gegenseitige Unterstützung, Konzentration
+
+- Nutzer: aus antragsnetzwerk nur diese drei übernehmen, den Rest (Schlachtfeld, Erfolg/Verfahrensvorschlag, Zeitpunkt,
+  Umfang, Formen) nicht.
+- Kern-Filter „Kern ab k Partner*innen“ (k-Kern, Batagelj–Zaversnik im Browser) auf dem gefilterten Netz; Legende nennt
+  den dichtesten Kern (52. BDK Kozeichnung: 194).
+- Drittes Netz „Gegenseitige Unterstützung“ (`netz.py` `mutual`, wie `gegenseitig.py`: A unterstützt B und B unterstützt A,
+  Stärke = beide Richtungen zusammen, Louvain). 52. BDK: 131 Personen, 605 Paare – wie in antragsnetzwerk. Tabelle
+  „Gegenseitige Paare“.
+- Überblick „Konzentration“: Anteil der aktivsten 1/5/10 % und Gini für eigene Anträge/ÄA, gegebene Unterstützungen,
+  Unterstützungen unter eigenen Anträgen; Konzentrationskurve (Farbe + Strichart, Legende, Tooltip). 52. BDK: die aktivsten
+  10 % der Antragsteller*innen stellen 49,7 % der eigenen Einträge, die aktivsten 10 % der Unterstützenden geben 58,7 %.
+- Vorhandene Reihenfarben (grün/orange) liegen bei Protanopie knapp unter der Unterscheidungsgrenze (ΔE 5,8) – in der
+  Kurve deshalb zusätzlich Stricharten; im Netzwerk gibt es Legende und Gruppen-Tabelle.

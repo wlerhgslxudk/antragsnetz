@@ -53,6 +53,15 @@
       <h3>Alle Beteiligten</h3>
       <div id="t-active"></div>
 
+      <h3>Konzentration</h3>
+      <div class="grid">
+        <div id="c-chart" class="chart-wrap"></div>
+        <div><div id="t-conc"></div>
+          <p class="hint">Welcher Anteil kommt von den aktivsten 1, 5 und 10 % (gezählt nur, wer mindestens einmal dabei ist).
+            Gini: 0 = alle gleich aktiv, 1 = alles von einer*m. Die Kurve zeigt dasselbe durchgehend: Je weiter sie über der
+            gestrichelten Linie liegt, desto mehr hängt an wenigen.</p></div>
+      </div>
+
       <div class="grid">
         <div><h3>Häufig gemeinsam als Antragsteller*innen</h3><div id="t-pairs"></div>
           <p class="hint">Zwei Personen, die zusammen Anträge oder ÄA stellen; Zahl = gemeinsame Einträge.</p></div>
@@ -65,11 +74,13 @@
 
     <div id="network" class="panel" data-panel hidden>
       <div class="controls">
-        <label>Netz <select id="n-kind"><option value="cosign">Kozeichnung (gemeinsam gezeichnet)</option><option value="support">Unterstützung (wer unterstützt wen)</option></select></label>
+        <label>Netz <select id="n-kind"><option value="cosign">Kozeichnung (gemeinsam gezeichnet)</option><option value="support">Unterstützung (wer unterstützt wen)</option><option value="mutual">Gegenseitige Unterstützung</option></select></label>
         <label><span id="n-min-label">Mindeststärke</span> <input id="n-min" type="number" min="2" value="2" class="small"></label>
         <label data-kind="cosign">Enge ab <input id="n-close" type="range" min="0" max="80" step="5" value="0"> <output id="n-close-out">0 %</output></label>
         <label>höchstens <input id="n-max" type="range" min="100" max="6000" step="100" value="1500"> <output id="n-max-out">1.500</output> Akteure</label>
         <label id="n-land-box">Land <select id="n-land"></select></label>
+        <label title="Nur Akteure, die innerhalb des gezeigten Teils mit mindestens so vielen anderen verbunden sind (k-Kern). 0 = alle.">Kern ab
+          <input id="n-core" type="number" min="0" value="0" class="small"> Partner*innen</label>
       </div>
       <div class="controls">
         <label>Größe <select id="n-size"></select></label>
@@ -99,6 +110,9 @@
         nach Enge; Zusammenhalt = wie gleich die Gruppe in vier weiteren Durchläufen herauskommt (1 = immer gleich, unter 0,5
         unsicher). Gremien zeichnen keine fremden Anträge mit und kommen deshalb kaum vor. Klick auf einen Punkt zeigt das
         Umfeld, Mausrad zoomt.</p>
+      <p class="hint" data-kind="mutual" hidden>Verbindung A–B: A hat einen Antrag oder ÄA von B unterstützt und B einen von A;
+        Stärke = Unterstützungen in beide Richtungen zusammen. Zeigt Kreise, die sich gegenseitig tragen. Gruppen: Louvain-Verfahren;
+        Zusammenhalt wie oben. Klick auf einen Punkt zeigt das Umfeld, Mausrad zoomt.</p>
       <p class="hint" data-kind="support" hidden>Verbindung A–B: A hat einen Antrag oder ÄA von B unterstützt oder umgekehrt; Stärke = Zahl solcher
         Unterstützungen. Gezeigt werden die am stärksten verbundenen Akteure; Gruppen: Louvain-Verfahren; Zusammenhalt = wie
         gleich die Gruppe in vier weiteren Durchläufen herauskommt (1 = immer gleich, unter 0,5 unsicher). PageRank: wer von
@@ -107,7 +121,9 @@
         Klick auf einen Punkt zeigt das Umfeld, Mausrad zoomt.</p>
       <p class="hint">Größe „Unterstützungen unter eigenen Anträgen“: wie viele Unterstützungen die eigenen Anträge und ÄA zusammen
         gesammelt haben. Brücke zwischen Gruppen (0–1): 0 = alle Verbindungen in eine Gruppe, je höher, desto gleichmäßiger
-        über mehrere Gruppen verteilt. Land: nur Akteure, deren KV in diesem Land liegt (ohne Zuordnung fallen sie heraus).</p>
+        über mehrere Gruppen verteilt. Land: nur Akteure, deren KV in diesem Land liegt (ohne Zuordnung fallen sie heraus).
+        Kern: nur wer innerhalb des gezeigten Netzes mit mindestens so vielen anderen verbunden ist, die ebenfalls dazugehören
+        (k-Kern) – so bleiben dichte Kreise übrig, Randfiguren fallen weg.</p>
       <h3>Gruppen</h3>
       <div id="t-groups"></div>
       <div id="n-gprofile"></div>
@@ -117,7 +133,7 @@
         ergibt 100 %. Umrandet: innerhalb der eigenen Gruppe. Die zwölf größten Gruppen, kleinere unter „übrige“.</p>
       <h3>Alle Akteure im Netz</h3>
       <div id="t-central"></div>
-      <div data-kind="cosign"><h3>Engste Paare</h3><div id="t-close"></div></div>
+      <div data-kind="cosign mutual"><h3 id="n-pairs-title">Engste Paare</h3><div id="t-close"></div></div>
     </div>
 
     <div id="regions" class="panel" data-panel hidden>
