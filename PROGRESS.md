@@ -137,3 +137,14 @@
   Paare mit 100 % und vielen Einträgen können auch dieselbe Person mit zwei KV-Schreibweisen sein.
 - Geprüft per Playwright mit den 51bdk-Daten aus antragsnetzwerk (offline, ohne Abruf): keine Fehler in der Konsole,
   Umschalten, Regler, Klick, Tabellen. Sichtprüfung neben dem Gephi-Bild steht beim Nutzer aus.
+
+## 2026-12-07: Abgleich mit Gephi (ForceAtlas2 auf kozeichnung.gexf, 51. BDK)
+
+- Nutzer sieht in Gephi (ForceAtlas2, alle Paare, Gewicht = gemeinsame Einträge) eine stark verdichtete Punktwolke mit
+  einem bekannten Netzwerk, im Tool nicht. Offline nachgestellt (networkx `forceatlas2_layout`, Gephi-Vorgaben, 167 s):
+  die vier dichtesten Wolken haben 50/40/36/34 Personen. Die dichteste (50; 84 % der Paare mit ≥ 3 gemeinsamen Einträgen,
+  Median 28, Enge 0,52) ist im Tool fast vollständig eine Louvain-Gruppe (Gruppe 7) und liegt dort ebenfalls eng beisammen –
+  war aber grau, weil nur die Gruppen 1–3 Farbe bekommen. Die Wolke mit 36 Personen zerfällt im Tool (auch mit Gewicht
+  nach Anzahl statt Enge), Unterstützungen fehlen nicht (Kozeichnung enthält sie).
+- Klick auf eine Person zeigt jetzt „hervorheben“ für ihre Gruppe; sind schon drei Gruppen farbig, gibt die zuerst
+  hervorgehobene ihre Farbe ab (vorher passierte nichts).

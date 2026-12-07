@@ -361,15 +361,19 @@ function renderNetInfo() {
     ? `${fmt(net.entries[k])} gezeichnete Einträge`
     : `PageRank ${net.pagerank[k].toFixed(2).replace(".", ",")} · ${fmt(net.supportIn[k])} erhaltene Unterstützungen`;
   const title = NET.kind === "cosign" ? "Engste Partner*innen (Enge, gemeinsame Einträge)" : `Stärkste Verbindungen (ab Stärke ${net.minEdge})`;
-  $("n-info").innerHTML = `<p>${actorButton(k)} · <button type="button" class="link" data-profile="${k}">Profil</button> · Gruppe ${net.group[k] + 1} · ${fmt(net.partners[k])} Partner*innen · ${facts}</p>
+  const g = net.group[k];
+  const groupButton = `<button type="button" class="link" data-group="${g}">${NET.highlight.includes(g) ? "nicht mehr hervorheben" : "hervorheben"}</button>`;
+  $("n-info").innerHTML = `<p>${actorButton(k)} · <button type="button" class="link" data-profile="${k}">Profil</button> · Gruppe ${g + 1} (${groupButton}) · ${fmt(net.partners[k])} Partner*innen · ${facts}</p>
     <p class="hint">${title}: ${partners.slice(0, EGO_PARTNERS).map(([p, w, s]) => `${actorButton(p)} (${closeText(w, s)})`).join(", ") || "keine"}</p>`;
 }
 
+/** Adds or removes a group colour; when all colours are taken, the group highlighted first gives up its colour. */
 function toggleGroup(g) {
   NET.highlight = NET.highlight.includes(g) ? NET.highlight.filter((x) => x !== g)
-    : NET.highlight.length < NET_HIGHLIGHT_MAX ? [...NET.highlight, g] : NET.highlight;
+    : [...NET.highlight, g].slice(-NET_HIGHLIGHT_MAX);
   drawNet();
   renderNetLegend();
+  renderNetInfo();
   renderGroups();
 }
 
