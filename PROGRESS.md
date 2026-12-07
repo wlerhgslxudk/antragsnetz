@@ -181,3 +181,6 @@
   10 % der Antragsteller*innen stellen 49,7 % der eigenen Einträge, die aktivsten 10 % der Unterstützenden geben 58,7 %.
 - Vorhandene Reihenfarben (grün/orange) liegen bei Protanopie knapp unter der Unterscheidungsgrenze (ΔE 5,8) – in der
   Kurve deshalb zusätzlich Stricharten; im Netzwerk gibt es Legende und Gruppen-Tabelle.
+- 2026-12-07: `main` gepusht (bis 66fc980). Live-Lauf LDK NRW (gruene-nrw.antragsgruen.de, ohne https:// eingegeben) mit
+  `python app.py`: 341 s Einlesen, 4 s Netzwerk, 1.161 Einträge, Landesveranstaltung erkannt (Ost/West und Land-Filter
+  ausgeblendet), alle drei Netze und Tabellen ohne Konsolenfehler. Tag v0.1.4 erst nach Sichtprüfung durch den Nutzer.

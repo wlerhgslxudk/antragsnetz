@@ -33,6 +33,17 @@ Python wird nicht benötigt.
   Startversuch unter *Systemeinstellungen → Datenschutz & Sicherheit* auf *Dennoch öffnen* klicken. Das Programm
   hat kein Symbol im Dock; beendet wird es über **Beenden** auf der Seite oder indem man den Tab schließt.
 
+## Was die Seite zeigt
+
+- **Überblick:** Kennzahlen, alle Beteiligten und Einträge, Profil je Person oder Gremium und die Konzentration
+  (welcher Anteil von den aktivsten 1, 5 und 10 % kommt, Gini).
+- **Netzwerk** mit drei Netzen: *Kozeichnung* (wer gemeinsam unter Anträgen steht; Enge = Anteil der gemeinsamen
+  Einträge), *Unterstützung* (wer wen unterstützt) und *Gegenseitige Unterstützung*. Eng verbundene liegen nah
+  beieinander. Gruppen (Louvain) mit Profil und Matrix, Größe z. B. nach Unterstützungen unter eigenen Anträgen,
+  Ring um Antragsteller*innen, Filter nach Land und Kern, „Antrag im Netz zeigen“.
+- **Regionen:** Karte nach Kreisen, Länder, Ost/West, Stadt/Land, ob Unterstützung in der Region bleibt.
+- Alle Tabellen lassen sich filtern, sortieren und bis zum Ende scrollen.
+
 ## Was das Programm tut und was nicht
 
 - Es liest nur die öffentlichen Seiten der eingegebenen Veranstaltung: die Startseite und je Antrag bzw.
