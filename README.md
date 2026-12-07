@@ -23,6 +23,12 @@ Python wird nicht benötigt.
   („Smart App Control“) eingeschaltet, blockiert er es ganz; dann geht nur der Start mit Python (siehe
   *Entwicklung*). Ohne diesen Schutz erscheint „Der Computer wurde durch Windows geschützt“ →
   *Weitere Informationen* → *Trotzdem ausführen*.
+
+  **Ausweg, wenn der intelligente App-Schutz die exe blockiert:** *Windows-Sicherheit → App- & Browsersteuerung →
+  Intelligente App-Steuerung → Aus.* Achtung: Damit laufen alle unsignierten Programme, nicht nur Antragsnetz.
+  Auf aktuellen Windows-11-Versionen lässt sich der Schutz danach über denselben Schalter wieder einschalten; auf
+  älteren Versionen ging das nur durch Neuinstallation, deshalb vorher prüfen. Der Testmodus („Evaluierung“) kommt
+  nicht zurück. Sicherer ist der Start mit Python (siehe *Entwicklung*).
 - macOS (nur Apple-Chip, M1 oder neuer): Das Programm ist nicht von Apple beglaubigt. Nach dem ersten
   Startversuch unter *Systemeinstellungen → Datenschutz & Sicherheit* auf *Dennoch öffnen* klicken. Das Programm
   hat kein Symbol im Dock; beendet wird es über **Beenden** auf der Seite oder indem man den Tab schließt.
