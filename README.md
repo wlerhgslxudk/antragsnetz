@@ -8,8 +8,11 @@ stellt, wer sie unterstützt, und wie das zusammenhängt.
 
 ## Benutzung
 
-1. Unter **Releases** die Datei für dein System herunterladen (`antragsnetz-windows.exe` oder `antragsnetz-macos`).
-2. Starten. Es öffnet sich ein Fenster mit einem kurzen Hinweis und der Browser mit der Antragsnetz-Seite.
+1. Unter **Releases** die Datei für dein System herunterladen (`antragsnetz-windows.exe` oder
+   `antragsnetz-macos.zip`). Auf dem Mac die Zip-Datei per Doppelklick entpacken (Safari macht das selbst),
+   dann liegt dort `Antragsnetz.app`.
+2. Starten. Es öffnet sich der Browser mit der Antragsnetz-Seite (unter Windows zusätzlich ein Fenster mit einem
+   kurzen Hinweis).
 3. Den Link zur Startseite der Veranstaltung einfügen, z. B. `https://antraege.gruene.de/52bdk`, und auf **Auswerten** klicken.
 4. Zum Beenden auf **Beenden** klicken oder das Fenster schließen. Danach sind alle Daten weg.
 
@@ -20,9 +23,9 @@ Python wird nicht benötigt.
   Solange ein Release noch nicht signiert ist, blockiert der intelligente App-Schutz von Windows 11
   („Smart App Control“) das Programm ganz; ohne diesen Schutz erscheint „Der Computer wurde durch Windows
   geschützt“ → *Weitere Informationen* → *Trotzdem ausführen*.
-- macOS: Das Programm ist nicht von Apple beglaubigt. Nach dem ersten Startversuch unter *Systemeinstellungen →
-  Datenschutz & Sicherheit* auf *Dennoch öffnen* klicken. Falls nötig im Terminal einmal
-  `chmod +x antragsnetz-macos` ausführen.
+- macOS (nur Apple-Chip, M1 oder neuer): Das Programm ist nicht von Apple beglaubigt. Nach dem ersten
+  Startversuch unter *Systemeinstellungen → Datenschutz & Sicherheit* auf *Dennoch öffnen* klicken. Das Programm
+  hat kein Symbol im Dock; beendet wird es über **Beenden** auf der Seite oder indem man den Tab schließt.
 
 ## Was das Programm tut und was nicht
 

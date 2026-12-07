@@ -95,3 +95,10 @@
 - Überblick: Person/Gremium finden mit Profil (gemeinsam unter Anträgen, unterstützt, wird unterstützt von, Einträge),
   „Aktivste Beteiligte“ (durchsuchbar, nach Art filterbar), „Häufig gemeinsam als Antragsteller*innen“ (Personenpaare).
   Weggelassen: alles, was mehrere Veranstaltungen oder Erfolgswerte braucht.
+
+## 2026-12-07: macOS als .app statt nackter Programmdatei
+
+- Rückmeldung einer Testerin/eines Testers (MacBook, Apple-Chip): Doppelklick zeigte nur Zeichensalat. Ursache: Release
+  war eine Unix-Programmdatei ohne Endung; beim Herunterladen geht das Ausführungsrecht verloren, Finder öffnet sie
+  in TextEdit. Jetzt: `Antragsnetz.app` (PyInstaller `--windowed`, ohne Dock-Symbol, ad-hoc neu signiert) als
+  `antragsnetz-macos.zip` (ditto, behält Rechte). Starttest läuft gegen die entpackte App. Noch nicht in CI gelaufen.

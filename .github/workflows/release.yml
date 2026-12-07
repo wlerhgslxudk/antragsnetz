@@ -22,9 +22,15 @@ jobs:
           - os: windows-latest
             asset: antragsnetz-windows.exe
             sep: ";"
+            mode: --onefile
+            smoke: out/antragsnetz-windows.exe
+          # macOS gets a real .app in a zip: a bare executable loses its execute bit on download and
+          # Finder then opens it in TextEdit (a screen full of characters)
           - os: macos-latest
-            asset: antragsnetz-macos
+            asset: antragsnetz-macos.zip
             sep: ":"
+            mode: --windowed --osx-bundle-identifier io.github.wlerhgslxudk.antragsnetz
+            smoke: check/Antragsnetz.app/Contents/MacOS/Antragsnetz
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -41,12 +47,19 @@ jobs:
         run: |
           python tools/version_file.py "$VERSION" > version_info.txt
           # bs4 would pick up compiled encoding detectors if installed; it only gets decoded text, so leave them out
-          pyinstaller --onefile --name antragsnetz --version-file version_info.txt \
+          pyinstaller ${{ matrix.mode }} --name Antragsnetz --version-file version_info.txt \
             --exclude-module charset_normalizer --exclude-module chardet --exclude-module cchardet \
             --add-data "web${{ matrix.sep }}web" --add-data "gremien_aliases.csv${{ matrix.sep }}." \
             --add-data "regionen_korrekturen.csv${{ matrix.sep }}." app.py
           mkdir out
-          mv dist/antragsnetz* "out/${{ matrix.asset }}"
+          if [ "$RUNNER_OS" = Windows ]; then mv dist/Antragsnetz.exe "out/${{ matrix.asset }}"; exit; fi
+          # no Dock icon: the program lives in the browser tab and quits via "Beenden" or when the tab is closed
+          plutil -insert LSUIElement -bool true dist/Antragsnetz.app/Contents/Info.plist
+          # the edit breaks PyInstaller's ad-hoc signature, and Apple Silicon refuses to run unsigned code
+          codesign --force --deep --sign - dist/Antragsnetz.app
+          codesign --verify --deep --strict dist/Antragsnetz.app
+          ditto -c -k --keepParent dist/Antragsnetz.app "out/${{ matrix.asset }}"
+          ditto -x -k "out/${{ matrix.asset }}" check  # the smoke test runs the app as unpacked by a user
       - name: Upload unsigned program
         id: unsigned
         uses: actions/upload-artifact@v7
@@ -67,7 +80,7 @@ jobs:
           skip-decompress: true
           output-artifact-directory: out
       - name: Smoke test
-        run: python tools/smoke_test.py out/${{ matrix.asset }}
+        run: python tools/smoke_test.py ${{ matrix.smoke }}
       - if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3
         with:
