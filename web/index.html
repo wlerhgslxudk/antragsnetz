@@ -50,25 +50,17 @@
       <div id="p-matches" class="matches"></div>
       <div id="profile"></div>
 
-      <h3>Aktivste Beteiligte</h3>
-      <div class="controls">
-        <label>Suche <input id="a-search" type="search" placeholder="Name oder KV"></label>
-        <label>Art <select id="a-type"><option value="all">alle</option><option value="person">Personen</option><option value="gremium">Gremien</option></select></label>
-      </div>
+      <h3>Alle Beteiligten</h3>
       <div id="t-active"></div>
 
       <div class="grid">
         <div><h3>Häufig gemeinsam als Antragsteller*innen</h3><div id="t-pairs"></div>
           <p class="hint">Zwei Personen, die zusammen Anträge oder ÄA stellen; Zahl = gemeinsame Einträge.</p></div>
-        <div><h3>Anträge mit den meisten ÄA</h3><ol id="top-motions" class="ranking"></ol></div>
+        <div><h3>Anträge nach Zahl der ÄA</h3><div id="top-motions"></div></div>
       </div>
 
       <h3>Alle Einträge</h3>
-      <input id="filter" type="search" placeholder="Filtern nach Kürzel, Titel oder Name">
-      <table>
-        <thead><tr><th>Kürzel</th><th>Titel</th><th>Antragsteller*innen</th><th class="num">Unterstützende</th></tr></thead>
-        <tbody id="entries"></tbody>
-      </table>
+      <div id="entries"></div>
     </div>
 
     <div id="network" class="panel" data-panel hidden>
@@ -76,11 +68,20 @@
         <label>Netz <select id="n-kind"><option value="cosign">Kozeichnung (gemeinsam gezeichnet)</option><option value="support">Unterstützung (wer unterstützt wen)</option></select></label>
         <label><span id="n-min-label">Mindeststärke</span> <input id="n-min" type="number" min="2" value="2" class="small"></label>
         <label data-kind="cosign">Enge ab <input id="n-close" type="range" min="0" max="80" step="5" value="0"> <output id="n-close-out">0 %</output></label>
-        <label>höchstens <input id="n-max" type="range" min="100" max="3000" step="100" value="1500"> <output id="n-max-out">1.500</output> Akteure</label>
+        <label>höchstens <input id="n-max" type="range" min="100" max="6000" step="100" value="1500"> <output id="n-max-out">1.500</output> Akteure</label>
+        <label id="n-land-box">Land <select id="n-land"></select></label>
+      </div>
+      <div class="controls">
         <label>Größe <select id="n-size"></select></label>
+        <label>Farbe nach <select id="n-color"></select></label>
+        <label>Antragsteller*innen <select id="n-init"><option value="ring">mit Ring markieren</option><option value="only">nur sie zeigen</option><option value="none">nicht markieren</option></select></label>
+      </div>
+      <div class="controls">
         <label>Name suchen <input id="n-search" type="search" placeholder="mind. 2 Zeichen"></label>
+        <label>Antrag im Netz zeigen <input id="n-entry-search" type="search" placeholder="Kürzel oder Titel"></label>
       </div>
       <div id="n-matches" class="matches"></div>
+      <div id="n-entry-matches" class="matches"></div>
       <div id="n-marked" class="matches"></div>
       <div class="canvas-wrap">
         <canvas id="n-canvas"></canvas>
@@ -89,6 +90,7 @@
       </div>
       <div id="n-legend" class="legend"></div>
       <div id="n-info"></div>
+      <div id="n-entry"></div>
       <p class="hint" data-kind="cosign">Verbindung A–B: A und B stehen gemeinsam unter mindestens drei Anträgen oder ÄA
         (als Antragsteller*in oder Unterstützer*in). Enge = Anteil der gemeinsamen an allen Einträgen, die eine*r der beiden
         gezeichnet hat (100 % = beide haben genau dasselbe gezeichnet). Je enger zwei sind, desto stärker ziehen sie sich an
@@ -103,9 +105,17 @@
         gut unterstützten Akteuren unterstützt wird, zählt mehr (1 = Durchschnitt). Vermittlung: wie oft jemand auf kürzesten
         Wegen zwischen anderen liegt. Anträge von Gremien haben keine Unterstützenden, Gremien kommen im Netz deshalb nicht vor.
         Klick auf einen Punkt zeigt das Umfeld, Mausrad zoomt.</p>
+      <p class="hint">Größe „Unterstützungen unter eigenen Anträgen“: wie viele Unterstützungen die eigenen Anträge und ÄA zusammen
+        gesammelt haben. Brücke zwischen Gruppen (0–1): 0 = alle Verbindungen in eine Gruppe, je höher, desto gleichmäßiger
+        über mehrere Gruppen verteilt. Land: nur Akteure, deren KV in diesem Land liegt (ohne Zuordnung fallen sie heraus).</p>
       <h3>Gruppen</h3>
       <div id="t-groups"></div>
-      <h3>Zentrale Akteure nach <select id="n-rank"></select></h3>
+      <div id="n-gprofile"></div>
+      <h3>Wer mit wem: Verbindungen zwischen Gruppen</h3>
+      <div id="t-matrix"></div>
+      <p class="hint">Zeile = Gruppe, Spalte = wohin ihre Verbindungen gehen (gemeinsame Einträge bzw. Unterstützungen), jede Zeile
+        ergibt 100 %. Umrandet: innerhalb der eigenen Gruppe. Die zwölf größten Gruppen, kleinere unter „übrige“.</p>
+      <h3>Alle Akteure im Netz</h3>
       <div id="t-central"></div>
       <div data-kind="cosign"><h3>Engste Paare</h3><div id="t-close"></div></div>
     </div>
@@ -118,7 +128,7 @@
       </div>
       <div class="map-grid">
         <div><div id="r-map"></div><p id="r-legend" class="hint"></p></div>
-        <div><h3>Kreise mit den meisten Beteiligten</h3><div id="r-top"></div></div>
+        <div><h3>Kreise nach Beteiligten</h3><div id="r-top"></div></div>
       </div>
       <p id="r-quality" class="hint"></p>
       <div id="r-laender-box"><h3>Länder</h3><div id="r-laender"></div></div>

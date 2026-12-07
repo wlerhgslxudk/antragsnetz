@@ -1,15 +1,13 @@
 "use strict";
 // Regions tab: persons by district (via their KV) on a map, motions of district/local branches, states, East/West,
 // district types, support across borders. For a state-level event (DATA.focusLand) only that state is shown.
-// Uses $, fmt, pct, table, escapeHtml, css and DATA from app.js / netz.js. Boundaries © GeoBasis-DE / BKG.
+// Uses $, fmt, pct, showTable, escapeHtml, css and DATA from app.js / netz.js. Boundaries © GeoBasis-DE / BKG.
 
 const MAP_H = 720;
 const MAP_W_MAX = 760;
 const PER = 100000;
 const RATE_CAP_Q = 0.95; // colour scale tops out here, so a few outliers do not wash out the rest
 const BUBBLE_R = [0, 22];
-const TOP_KREISE = 15;
-const TOP_UNASSIGNED = 15;
 const QUALITY_LABEL = {
   sicher: "eindeutig über den Kreisnamen", stadt: "gleichnamige Stadt (bloßer Name)", korrektur: "über die Korrekturliste",
   gemeinde: "über den Gemeindenamen", teile: "alle Namensteile im selben Kreis", stadtteil: "Stadtteil einer kreisfreien Stadt", mehrdeutig: "nur Land (mehrere Kreise möglich)",
@@ -18,6 +16,8 @@ const QUALITY_LABEL = {
 };
 let GEO = null;
 const dec = (x) => x.toLocaleString("de-DE", { maximumFractionDigits: 1 });
+const decCell = (x) => ({ sort: x, html: dec(x) });
+const share = (x) => ({ sort: x, html: pct(x) });
 const inFocus = (k) => !DATA.focusLand || k.land === DATA.focusLand;
 const focusName = () => DATA.kreise.find((k) => k.land === DATA.focusLand)?.landName ?? "";
 
@@ -154,11 +154,11 @@ function linkLines(proj) {
 
 function renderTopKreise(st) {
   const top = [...st.actorsK.keys()].filter((i) => (st.actorsK[i] || st.branchK[i]) && inFocus(DATA.kreise[i]))
-    .sort((x, y) => st.actorsK[y] - st.actorsK[x] || st.branchK[y] - st.branchK[x]).slice(0, TOP_KREISE);
+    .sort((x, y) => st.actorsK[y] - st.actorsK[x] || st.branchK[y] - st.branchK[x]);
   const head = DATA.focusLand ? ["Kreis"] : ["Kreis", "Land"];
-  $("r-top").innerHTML = table([...head, "Beteiligte", "je 100.000", "Antragsteller*innen", "Anträge von KV/OV"], top.map((i) => {
+  showTable($("r-top"), [...head, "Beteiligte", "je 100.000", "Antragsteller*innen", "Anträge von KV/OV"], top.map((i) => {
     const k = DATA.kreise[i];
-    return [k.name, ...(DATA.focusLand ? [] : [k.landName]), fmt(st.actorsK[i]), dec((st.actorsK[i] / k.bev) * PER), fmt(st.initK[i]), fmt(st.branchK[i])];
+    return [k.name, ...(DATA.focusLand ? [] : [k.landName]), st.actorsK[i], decCell((st.actorsK[i] / k.bev) * PER), st.initK[i], st.branchK[i]];
   }), DATA.focusLand ? [1, 2, 3, 4] : [2, 3, 4, 5]);
 }
 
@@ -170,25 +170,25 @@ function renderLaender(st) {
   });
   const rows = [...lands].map(([code, l]) => ({ ...l, ...(st.byLand.get(code) || { actors: 0, init: 0 }) }))
     .map((l) => ({ ...l, rate: (l.actors / l.bev) * PER })).sort((x, y) => y.rate - x.rate);
-  $("r-laender").innerHTML = table(["Land", "Einwohner*innen", "Beteiligte", "je 100.000", "Antragsteller*innen"],
-    rows.map((r) => [r.name, fmt(r.bev), fmt(r.actors), dec(r.rate), fmt(r.init)]), [1, 2, 3, 4])
-    + '<p class="hint">Hier zählen auch Personen, deren Kreis offen ist, das Land aber feststeht.</p>';
+  showTable($("r-laender"), ["Land", "Einwohner*innen", "Beteiligte", "je 100.000", "Antragsteller*innen"],
+    rows.map((r) => [r.name, r.bev, r.actors, decCell(r.rate), r.init]), [1, 2, 3, 4],
+    { note: '<p class="hint">Hier zählen auch Personen, deren Kreis offen ist, das Land aber feststeht.</p>' });
 }
 
 function renderGroupTables(st) {
-  const grouped = (label, keyOf, order) => {
+  const grouped = (box, label, keyOf, order) => {
     const acc = new Map(order.map((g) => [g, { bev: 0, actors: 0, init: 0 }]));
     DATA.kreise.forEach((k, i) => {
       const g = acc.get(keyOf(k));
       if (!g || !inFocus(k)) return;
       g.bev += k.bev; g.actors += st.actorsK[i]; g.init += st.initK[i];
     });
-    return table([label, "Einwohner*innen", "Beteiligte", "je 100.000", "Antragsteller*innen je 100.000"],
-      [...acc].filter(([, g]) => g.bev).map(([name, g]) => [name, fmt(g.bev), fmt(g.actors), dec((g.actors / g.bev) * PER), dec((g.init / g.bev) * PER)]), [1, 2, 3, 4]);
+    showTable(box, [label, "Einwohner*innen", "Beteiligte", "je 100.000", "Antragsteller*innen je 100.000"],
+      [...acc].filter(([, g]) => g.bev).map(([name, g]) => [name, g.bev, g.actors, decCell((g.actors / g.bev) * PER), decCell((g.init / g.bev) * PER)]), [1, 2, 3, 4]);
   };
   const types = [...new Map(DATA.kreise.map((k) => [k.typ, k.typName]))].sort((x, y) => x[0] - y[0]).map((t) => t[1]);
-  if (!DATA.focusLand) $("r-ostwest").innerHTML = grouped("Ost/West", (k) => k.ost, ["West", "Ost", "Berlin"]);
-  $("r-kreistyp").innerHTML = grouped("Kreistyp (BBSR)", (k) => k.typName, types);
+  if (!DATA.focusLand) grouped($("r-ostwest"), "Ost/West", (k) => k.ost, ["West", "Ost", "Berlin"]);
+  grouped($("r-kreistyp"), "Kreistyp (BBSR)", (k) => k.typName, types);
 }
 
 /** How often support stays within a region, against what random mixing would give. */
@@ -214,9 +214,9 @@ function renderBorders() {
       side.set(b, (side.get(b) || 0) + n);
     });
     const expected = d3.sum([...side.values()], (v) => (v / (2 * total)) ** 2);
-    return [label, fmt(total), total ? pct(same / total) : "–", total ? pct(expected) : "–", total ? dec(same / total / expected) : "–"];
+    return [label, total, total ? share(same / total) : null, total ? share(expected) : null, total ? decCell(same / total / expected) : null];
   });
-  $("r-borders").innerHTML = table(["Unterstützung innerhalb von …", "Paare mit Zuordnung", "beobachtet", "bei zufälliger Mischung", "Faktor"], rows, [1, 2, 3, 4]);
+  showTable($("r-borders"), ["Unterstützung innerhalb von …", "Paare mit Zuordnung", "beobachtet", "bei zufälliger Mischung", "Faktor"], rows, [1, 2, 3, 4]);
 }
 
 function renderQuality() {
@@ -235,8 +235,8 @@ function renderQuality() {
   ].filter(Boolean).join(" ");
   const open = d3.rollup(DATA.actors.filter((a) => a.regQ && a.kreis === null && a.regQ !== "ohne KV"), (v) => v.length,
     (a) => (a.type === "person" ? a.kv : a.name));
-  const top = [...open].sort((x, y) => y[1] - x[1]).slice(0, TOP_UNASSIGNED);
-  $("r-open").innerHTML = top.length ? table(["KV-Angabe bzw. Gliederung ohne Kreis", "Anzahl"], top.map(([kv, n]) => [kv, fmt(n)]), [1]) : "";
+  showTable($("r-open"), ["KV-Angabe bzw. Gliederung ohne Kreis", "Anzahl"], [...open].sort((x, y) => y[1] - x[1]), [1],
+    { empty: "Alle KV-Angaben sind einem Kreis zugeordnet." });
 }
 
 setupRegions();

@@ -148,3 +148,21 @@
   nach Anzahl statt Enge), Unterstützungen fehlen nicht (Kozeichnung enthält sie).
 - Klick auf eine Person zeigt jetzt „hervorheben“ für ihre Gruppe; sind schon drei Gruppen farbig, gibt die zuerst
   hervorgehobene ihre Farbe ab (vorher passierte nichts).
+
+## 2026-12-07: Tabellen, Größen, Ringe, Land, Antrag im Netz, Gruppenprofil, Gruppen-Matrix
+
+- Alle Tabellen (Überblick, Profil, Netzwerk, Regionen) über `dataTable` in `app.js`: Filterfeld (alle Textspalten),
+  Sortieren per Klick auf die Überschrift, Bildlauf bis zum Ende (Zeilen werden beim Scrollen in 200er-Schritten
+  nachgeladen, auch 216.783 Paare der 52. BDK bleiben flüssig). Keine Top-N-Kürzungen mehr. Filter und Sortierung
+  bleiben beim Neuzeichnen derselben Tabelle erhalten.
+- Netzwerk: Größe auch nach „Unterstützungen unter eigenen Anträgen“ und „eigene Anträge/ÄA“ in beiden Netzen
+  (Wunsch Nutzer: wer viel Zuspruch sammelt, wird groß). Ring um Antragsteller*innen (dicker = mehr eigene Einträge),
+  wahlweise nur Antragsteller*innen zeigen. Farbe nach Gruppe / Rolle / Ost-West. Filter nach Land (KV-Zuordnung).
+  Höchstzahl Akteure bis 6.000.
+- „Antrag im Netz zeigen“ (Suche oder Knopf in „Alle Einträge“): Unterzeichnende leuchten auf, Tabelle nach Gruppen.
+- Gruppenprofil (eigene Einträge, Hauptanträge, Länder, Frauenanteil laut Selbstangabe, Mitglieder), Gruppen-Matrix
+  (Anteil der Verbindungen jeder Gruppe zu jeder anderen), „Brücke zwischen Gruppen“ (Beteiligungskoeffizient) als
+  Kennzahl in beiden Netzen.
+- Geprüft per Playwright mit 52bdk offline: alle Tabellen, Sortieren, Filter, Nachladen, Land, nur Antragsteller*innen,
+  Antrag im Netz, Gruppenprofil, Umschalten; keine Konsolenfehler.
+- Offen (vorgeschlagen, noch nicht gebaut): Umfeld-Ansicht, Gegenseitigkeit, Unterstützungs-Pakete; Gephi-Abgleich 52. BDK.

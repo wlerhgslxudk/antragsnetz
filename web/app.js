@@ -3,10 +3,8 @@
 const TOKEN = document.querySelector('meta[name="token"]').content;
 const PING_MS = 20000;
 const POLL_MS = 500;
-const TOP_N = 15;
-const ACTIVE_N = 25;
-const PROFILE_TOP = 12;
-const PROFILE_ENTRIES = 40;
+const DT_CHUNK = 200; // table rows added at a time while scrolling
+const DT_MORE_PX = 400; // add rows when the end of a table is this close
 const MIN_SEARCH = 2;
 const MAX_MATCHES = 12;
 const ROLE_LABEL = ["Unterstützer*in", "Antragsteller*in"];
@@ -31,10 +29,77 @@ const el = (tag, text, cls) => {
 const fmt = (n) => n.toLocaleString("de-DE");
 const pct = (x) => x.toLocaleString("de-DE", { style: "percent", maximumFractionDigits: 1 });
 
-/** HTML table; a cell is a string (escaped) or {html} (already safe). */
-const table = (head, rows, numCols = []) => `<table><thead><tr>${head.map((h, c) => `<th${numCols.includes(c) ? ' class="num"' : ""}>${escapeHtml(h)}</th>`).join("")}</tr></thead>
-  <tbody>${rows.map((r) => `<tr>${r.map((v, c) => `<td${numCols.includes(c) ? ' class="num"' : ""}>${v?.html ?? escapeHtml(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-const profileButton = (a) => ({ html: `<button type="button" class="link" data-profile="${a}">${escapeHtml(DATA.actors[a].name)}</button>` });
+const numText = (x) => x.toLocaleString("de-DE", { maximumFractionDigits: 3 });
+const compare = (x, y) => (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "de"));
+
+/**
+ * Table that can be filtered (all text columns), sorted (click a heading) and scrolled to the end; rows are added in
+ * chunks while scrolling, so tables with many thousand rows stay quick. Filter and sorting survive a re-render of the
+ * same table. cols: [{label, num?, value: (row) => number|string|null (sort and filter), html?: (row) => safe HTML}].
+ */
+function dataTable(box, cols, rows, { empty = "Keine Einträge.", note = "" } = {}) {
+  const key = cols.map((c) => c.label).join("|");
+  const st = box.dt?.key === key ? box.dt : { key, q: "", col: -1, dir: 1 };
+  box.dt = st;
+  if (!rows.length) { box.innerHTML = `<p class="hint">${escapeHtml(empty)}</p>`; return; }
+  const cell = (c, r) => {
+    if (c.html) return c.html(r);
+    const v = c.value(r);
+    return v === null || v === undefined ? "" : typeof v === "number" ? numText(v) : escapeHtml(v);
+  };
+  const texts = cols.filter((c) => !c.num);
+  let search = null; // lower-case row texts, built on the first filter
+  box.innerHTML = `<div class="dt"><div class="dt-bar"><input type="search" class="dt-filter" placeholder="Tabelle filtern" aria-label="Tabelle filtern">
+    <span class="hint dt-count"></span></div><div class="dt-scroll"><table><thead><tr>${cols.map((c, i) => `<th class="sortable${c.num ? " num" : ""}"
+    data-col="${i}" title="sortieren">${escapeHtml(c.label)}</th>`).join("")}</tr></thead><tbody></tbody></table></div>${note}</div>`;
+  const input = box.querySelector(".dt-filter");
+  const scroll = box.querySelector(".dt-scroll");
+  const body = box.querySelector("tbody");
+  let view = rows;
+  let shown = 0;
+  const more = () => {
+    const next = view.slice(shown, shown + DT_CHUNK);
+    shown += next.length;
+    body.insertAdjacentHTML("beforeend", next.map((r) => `<tr>${cols.map((c) => `<td${c.num ? ' class="num"' : ""}>${cell(c, r)}</td>`).join("")}</tr>`).join(""));
+  };
+  const refresh = () => {
+    const q = st.q.trim().toLowerCase();
+    if (q && !search) search = rows.map((r) => texts.map((c) => c.value(r) ?? "").join(" ").toLowerCase());
+    view = q ? rows.filter((_, i) => search[i].includes(q)) : rows;
+    if (st.col >= 0) {
+      const v = cols[st.col].value;
+      view = view.map((r) => [v(r), r]).sort((x, y) => (x[0] === null) - (y[0] === null) || st.dir * compare(x[0], y[0])).map((x) => x[1]);
+    }
+    body.replaceChildren();
+    shown = 0;
+    scroll.scrollTop = 0;
+    more();
+    box.querySelector(".dt-count").textContent = q ? `${fmt(view.length)} von ${fmt(rows.length)} Zeilen` : `${fmt(rows.length)} Zeilen`;
+    box.querySelectorAll("th").forEach((th, i) => th.setAttribute("aria-sort", i !== st.col ? "none" : st.dir > 0 ? "ascending" : "descending"));
+  };
+  input.value = st.q;
+  input.addEventListener("input", () => { st.q = input.value; refresh(); });
+  box.querySelectorAll("th").forEach((th, i) => th.addEventListener("click", () => {
+    st.dir = st.col === i ? -st.dir : cols[i].num ? -1 : 1;
+    st.col = i;
+    refresh();
+  }));
+  scroll.addEventListener("scroll", () => {
+    if (shown < view.length && scroll.scrollTop + scroll.clientHeight > scroll.scrollHeight - DT_MORE_PX) more();
+  });
+  refresh();
+}
+
+/** dataTable for rows given as arrays; a cell is a string, a number (shown formatted) or {html, sort}. */
+function showTable(box, head, rows, numCols = [], opts = {}) {
+  dataTable(box, head.map((label, i) => ({
+    label,
+    num: numCols.includes(i),
+    value: (r) => (r[i]?.html !== undefined ? r[i].sort : r[i]),
+    html: (r) => (r[i]?.html !== undefined ? r[i].html : typeof r[i] === "number" ? numText(r[i]) : escapeHtml(r[i] ?? "")),
+  })), rows, opts);
+}
+const profileButton = (a) => ({ sort: DATA.actors[a].name, html: `<button type="button" class="link" data-profile="${a}">${escapeHtml(DATA.actors[a].name)}</button>` });
 /** Amendments have no own title: show the motion they amend. */
 const entryTitle = (i) => {
   const e = DATA.entries[i];
@@ -137,8 +202,6 @@ function render(d) {
   ].filter(Boolean).join(" ");
 
   OV = buildIndex(d, initCount, suppCount);
-  $("a-search").value = "";
-  $("a-type").value = "all";
   renderActive();
   renderPairs();
   $("p-search").value = "";
@@ -146,28 +209,20 @@ function render(d) {
   $("profile").replaceChildren();
   const amendments = new Map();
   entries.forEach((e) => { if (e.parent !== null) amendments.set(e.parent, (amendments.get(e.parent) || 0) + 1); });
-  ranking($("top-motions"), amendments, (i) => `${entries[i].prefix} ${entries[i].title}`);
+  showTable($("top-motions"), ["Kürzel", "Antrag", "ÄA"],
+    [...amendments].sort((x, y) => y[1] - x[1]).map(([i, n]) => [entries[i].prefix, entries[i].title, n]), [2]);
 
-  const rows = entries.map((e, i) => {
-    const title = e.parent !== null ? entries[e.parent].title : e.title;
-    const names = byEntry[i].init.map((a) => actorLabel(actors[a])).join(", ");
-    const tr = el("tr");
-    const link = el("a", e.prefix || "–");
-    link.href = e.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    const first = el("td");
-    first.append(link);
-    tr.append(first, el("td", title), el("td", names), el("td", fmt(byEntry[i].supp), "num"));
-    tr.dataset.search = `${e.prefix} ${title} ${names}`.toLowerCase();
-    return tr;
-  });
-  $("entries").replaceChildren(...rows);
-  $("filter").value = "";
-  $("filter").oninput = () => {
-    const q = $("filter").value.toLowerCase();
-    rows.forEach((r) => { r.hidden = !r.dataset.search.includes(q); });
-  };
+  const rows = entries.map((e, i) => ({
+    i, prefix: e.prefix, title: e.parent !== null ? entries[e.parent].title : e.title,
+    names: byEntry[i].init.map((a) => actorLabel(actors[a])).join(", "), supp: byEntry[i].supp,
+  }));
+  dataTable($("entries"), [
+    { label: "Kürzel", value: (r) => r.prefix, html: (r) => `<a href="${escapeHtml(entries[r.i].url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.prefix || "–")}</a>` },
+    { label: "Titel", value: (r) => r.title },
+    { label: "Antragsteller*innen", value: (r) => r.names },
+    { label: "Unterstützende", num: true, value: (r) => r.supp },
+    { label: "Netzwerk", value: () => null, html: (r) => `<button type="button" class="link" data-entry="${r.i}">zeigen</button>` },
+  ], rows);
   resetNet();
   $("result").hidden = false;
   showTab("overview");
@@ -185,15 +240,6 @@ function womenShare(entries, byEntry) {
   return weight ? sum / weight : null;
 }
 
-function ranking(list, counts, label) {
-  const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, TOP_N);
-  list.replaceChildren(...top.map(([k, n]) => {
-    const li = el("li");
-    li.append(el("span", label(k)), el("span", fmt(n), "count"));
-    return li;
-  }));
-}
-
 function buildIndex(d, initCount, suppCount) {
   const byEntry = d.entries.map(() => []);
   const byActor = d.actors.map(() => []);
@@ -206,16 +252,11 @@ function buildIndex(d, initCount, suppCount) {
 }
 
 function renderActive() {
-  const q = $("a-search").value.trim().toLowerCase();
-  const type = $("a-type").value;
-  const rows = DATA.actors.map((a, i) => i)
-    .filter((i) => (type === "all" || DATA.actors[i].type === type) && (!q || OV.search[i].includes(q)))
-    .map((i) => [i, OV.initCount.get(i) || 0, OV.suppCount.get(i) || 0])
-    .sort((x, y) => y[1] + y[2] - (x[1] + x[2]) || y[1] - x[1])
-    .slice(0, ACTIVE_N);
-  $("t-active").innerHTML = table(["Name", "KV", "Art", "eigene Anträge/ÄA", "Unterstützungen", "zusammen"],
+  const rows = DATA.actors.map((a, i) => [i, OV.initCount.get(i) || 0, OV.suppCount.get(i) || 0])
+    .sort((x, y) => y[1] + y[2] - (x[1] + x[2]) || y[1] - x[1]);
+  showTable($("t-active"), ["Name", "KV", "Art", "eigene Anträge/ÄA", "Unterstützungen", "zusammen"],
     rows.map(([i, n1, n0]) => [profileButton(i), DATA.actors[i].kv, DATA.actors[i].type === "person" ? "Person" : "Gremium",
-      fmt(n1), fmt(n0), fmt(n1 + n0)]), [3, 4, 5]);
+      n1, n0, n1 + n0]), [3, 4, 5]);
 }
 
 /** Pairs of persons who initiate entries together (initiator lists are short, so this is cheap). */
@@ -228,13 +269,11 @@ function renderPairs() {
       pairs.set(key, (pairs.get(key) || 0) + 1);
     }
   });
-  const top = [...pairs].filter(([, n]) => n > 1).sort((x, y) => y[1] - x[1]).slice(0, TOP_N);
-  $("t-pairs").innerHTML = top.length
-    ? table(["Person", "Person", "gemeinsam"], top.map(([key, n]) => {
-      const [a, b] = key.split("|").map(Number);
-      return [profileButton(a), profileButton(b), fmt(n)];
-    }), [2])
-    : '<p class="hint">Keine Personen, die mehr als einen Eintrag gemeinsam gestellt haben.</p>';
+  const top = [...pairs].filter(([, n]) => n > 1).sort((x, y) => y[1] - x[1]);
+  showTable($("t-pairs"), ["Person", "Person", "gemeinsam"], top.map(([key, n]) => {
+    const [a, b] = key.split("|").map(Number);
+    return [profileButton(a), profileButton(b), n];
+  }), [2], { empty: "Keine Personen, die mehr als einen Eintrag gemeinsam gestellt haben." });
 }
 
 function renderMatches(q) {
@@ -263,32 +302,30 @@ function showProfile(a0) {
     }
   }
   const asInit = mine.filter(([, r]) => r === 1).length;
-  const top = (m) => [...m].sort((x, y) => y[1] - x[1]).slice(0, PROFILE_TOP);
-  const rows = (m, denom) => top(m).map(([a, n]) => [profileButton(a), DATA.actors[a].kv, fmt(n), denom ? pct(n / denom) : ""]);
-  const block = (title, note, label, m, denom) => `<div><h4>${title}</h4><p class="hint">${note}</p>${
-    m.size ? table(["Name", "KV", label, "Anteil"], rows(m, denom), [2, 3]) : '<p class="hint">niemand</p>'}</div>`;
-  const entryRows = mine.slice(0, PROFILE_ENTRIES).map(([e, r]) => {
-    const x = DATA.entries[e];
-    return [{ html: `<a href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(x.prefix || "–")}</a>` }, entryTitle(e), ROLE_LABEL[r]];
-  });
   const a = DATA.actors[a0];
   const inNet = Object.values(DATA.net).some((net) => net.group[a0] !== null);
+  const blocks = [
+    ["Häufig gemeinsam unter Anträgen mit", `Anteil an den ${fmt(mine.length)} Einträgen dieser Person.`, "gemeinsam", together, mine.length],
+    ["Hat Anträge von diesen Antragsteller*innen unterstützt", `Anteil an den ${fmt(mine.length - asInit)} eigenen Unterstützungen.`, "unterstützt", supported, mine.length - asInit],
+    ["Wird unterstützt von", `Anteil an den ${fmt(asInit)} eigenen Anträgen/ÄA.`, "Unterstützungen", supportedBy, asInit],
+  ];
   $("profile").innerHTML = `<div class="profile">
     <p><strong>${escapeHtml(a.name)}</strong>${a.kv ? ` · ${escapeHtml(a.kv)}` : ""} · ${a.type === "person" ? "Person" : "Gremium"}
       · ${fmt(mine.length)} Einträge, davon ${fmt(asInit)} als Antragsteller*in und ${fmt(mine.length - asInit)} als Unterstützer*in
       ${inNet ? ` · <button type="button" class="link" data-mark="${a0}">im Netzwerk zeigen</button>` : ""}</p>
-    <div class="profile-grid">
-      ${block("Häufig gemeinsam unter Anträgen mit", `Anteil an den ${fmt(mine.length)} Einträgen dieser Person.`, "gemeinsam", together, mine.length)}
-      ${block("Hat Anträge von diesen Antragsteller*innen unterstützt", `Anteil an den ${fmt(mine.length - asInit)} eigenen Unterstützungen.`, "unterstützt", supported, mine.length - asInit)}
-      ${block("Wird unterstützt von", `Anteil an den ${fmt(asInit)} eigenen Anträgen/ÄA.`, "Unterstützungen", supportedBy, asInit)}
-      <div><h4>Einträge</h4><p class="hint">${mine.length > PROFILE_ENTRIES ? `die ersten ${PROFILE_ENTRIES} von ${fmt(mine.length)}` : "alle"}</p>
-        ${table(["Kürzel", "Titel", "Rolle"], entryRows)}</div>
+    <div class="profile-grid">${blocks.map(([title, note], i) => `<div><h4>${title}</h4><p class="hint">${note}</p><div id="pf-${i}"></div></div>`).join("")}
+      <div><h4>Einträge</h4><div id="pf-entries"></div></div>
     </div></div>`;
+  blocks.forEach(([, , label, m, denom], i) => showTable($(`pf-${i}`), ["Name", "KV", label, "Anteil"],
+    [...m].sort((x, y) => y[1] - x[1]).map(([b, n]) => [profileButton(b), DATA.actors[b].kv, n, denom ? { html: pct(n / denom), sort: n / denom } : ""]),
+    [2, 3], { empty: "niemand" }));
+  showTable($("pf-entries"), ["Kürzel", "Titel", "Rolle"], mine.map(([e, r]) => {
+    const x = DATA.entries[e];
+    return [{ sort: x.prefix, html: `<a href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(x.prefix || "–")}</a>` }, entryTitle(e), ROLE_LABEL[r]];
+  }));
   $("profile").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-$("a-search").addEventListener("input", renderActive);
-$("a-type").addEventListener("change", renderActive);
 $("p-search").addEventListener("input", (ev) => renderMatches(ev.target.value.trim().toLowerCase()));
 document.addEventListener("click", (ev) => {
   const b = ev.target.closest("button[data-profile]");
