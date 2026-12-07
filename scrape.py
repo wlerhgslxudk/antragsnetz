@@ -7,6 +7,7 @@ import csv
 import gzip
 import http.client
 import re
+import ssl
 import sys
 import threading
 import time
@@ -14,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
+import certifi
 from bs4 import BeautifulSoup, SoupStrainer
 
 USER_AGENT = "antragsnetz/0.1 (+https://github.com/wlerhgslxudk/antragsnetz)"
@@ -56,14 +58,25 @@ class NoInitiators(ValueError):
 _local = threading.local()  # one kept-alive connection per worker and host: a new TLS connection costs ~0.8 s
 
 
+def tls_context() -> ssl.SSLContext:
+    """System certificates plus certifi's bundle: the built macOS app has no usable system CA file for
+    Python's OpenSSL (CERTIFICATE_VERIFY_FAILED), Windows reads its own store, certifi covers both."""
+    ctx = ssl.create_default_context()
+    ctx.load_verify_locations(certifi.where())
+    return ctx
+
+
+TLS = tls_context()
+
+
 def _get(url: str) -> http.client.HTTPResponse:
     parts = urlsplit(url)
     conns = _local.__dict__.setdefault("conns", {})
     key = (parts.scheme, parts.netloc)
     for attempt in (1, 2):  # the server may have closed an idle connection: retry once on a fresh one
         if key not in conns:
-            cls = http.client.HTTPSConnection if parts.scheme == "https" else http.client.HTTPConnection
-            conns[key] = cls(parts.netloc, timeout=TIMEOUT_SECONDS)
+            conns[key] = (http.client.HTTPSConnection(parts.netloc, timeout=TIMEOUT_SECONDS, context=TLS)
+                          if parts.scheme == "https" else http.client.HTTPConnection(parts.netloc, timeout=TIMEOUT_SECONDS))
         try:
             conns[key].request("GET", (parts.path or "/") + ("?" + parts.query if parts.query else ""),
                                headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"})

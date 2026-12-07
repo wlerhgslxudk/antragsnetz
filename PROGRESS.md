@@ -111,3 +111,11 @@
   vorbereitet, läuft aber nur mit gesetzten Variablen.
 - Entscheidung Nutzer (2026-12-07): vorerst unsigniert lassen (Weg D). Später ggf. Microsoft Store/MSIX (vorher prüfen,
   ob Smart App Control Store-Apps durchlässt) oder erneuter SignPath-Antrag, sobald das Projekt sichtbarer ist.
+
+## 2026-12-07: macOS – HTTPS-Fehler
+
+- Nutzer (Mac, v0.1.2): „CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate“ bei https, http geht.
+  Ursache: Das gebaute Mac-Programm bringt Pythons OpenSSL ohne nutzbare CA-Datei mit (Windows liest den Systemspeicher).
+  Lösung: `certifi` (reine Daten) zusätzlich zu den Systemzertifikaten laden. Lokal nachgestellt: ohne CA-Speicher derselbe
+  Fehler, nur mit certifi gehen antraege.gruene.de, gruene-nrw.antragsgruen.de, bdk40.antragsgruen.de.
+- Starttest prüft jetzt eine HTTPS-Anfrage aus dem gebauten Programm (github.com → „keine Anträge“, kein Zertifikatsfehler).
