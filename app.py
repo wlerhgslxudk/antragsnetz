@@ -12,6 +12,7 @@ import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from awake import keep_awake
 from netz import network
 from regionen import assign, regions_data
 from scrape import read_event, resource
@@ -33,10 +34,11 @@ def run(url: str) -> None:
         with lock:
             state.update(done=done, total=total)
     try:
-        data = read_event(url, progress)
-        with lock:
-            state.update(phase="network")
-        data["net"] = network(assign(data))
+        with keep_awake():
+            data = read_event(url, progress)
+            with lock:
+                state.update(phase="network")
+            data["net"] = network(assign(data))
         with lock:
             state.update(phase="done", data=data)
     except Exception as exc:  # shown to the user, the program keeps running

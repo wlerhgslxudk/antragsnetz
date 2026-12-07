@@ -4,13 +4,14 @@ Everything stays in memory; nothing is written to disk. Candidacies (Bewerbungen
 Identity of a person = name + KV, only within this one event.
 """
 import csv
+import gzip
+import http.client
 import re
 import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-import urllib.request
 from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup, SoupStrainer
@@ -19,6 +20,8 @@ USER_AGENT = "antragsnetz/0.1 (+https://github.com/wlerhgslxudk/antragsnetz)"
 WORKERS = 2
 DELAY_SECONDS = 0.5  # pause per worker before each request, keeps the load on Antragsgrün low
 TIMEOUT_SECONDS = 30
+MAX_REDIRECTS = 5
+RETRY_PAUSE_SECONDS = 10  # one more try per page after a pause, e.g. when the network is back after standby
 PARSER = "html.parser"
 DETAIL_PARTS = SoupStrainer(["h1", "h2", "table", "section"])  # halves parsing time of the large pages
 
@@ -49,16 +52,56 @@ class NoInitiators(ValueError):
     """Page has no initiator row (resolutions); message is the page status."""
 
 
+_local = threading.local()  # one kept-alive connection per worker and host: a new TLS connection costs ~0.8 s
+
+
+def _get(url: str) -> http.client.HTTPResponse:
+    parts = urlsplit(url)
+    conns = _local.__dict__.setdefault("conns", {})
+    key = (parts.scheme, parts.netloc)
+    for attempt in (1, 2):  # the server may have closed an idle connection: retry once on a fresh one
+        if key not in conns:
+            cls = http.client.HTTPSConnection if parts.scheme == "https" else http.client.HTTPConnection
+            conns[key] = cls(parts.netloc, timeout=TIMEOUT_SECONDS)
+        try:
+            conns[key].request("GET", (parts.path or "/") + ("?" + parts.query if parts.query else ""),
+                               headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"})
+            resp = conns[key].getresponse()
+            resp.body = resp.read()
+            return resp
+        except (OSError, http.client.HTTPException) as exc:
+            conns.pop(key).close()
+            if attempt == 2:
+                raise OSError(f"{url}: {exc}") from exc
+
+
 def fetch(url: str) -> str:
     """Standard library only: no third-party binaries in the bundle (Windows Smart App Control blocks unsigned ones)."""
     time.sleep(DELAY_SECONDS)
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:  # HTTP errors raise (URLError is an OSError)
-        return resp.read().decode(resp.headers.get_content_charset() or "utf-8", errors="replace")
+    for _ in range(MAX_REDIRECTS):
+        resp = _get(url)
+        if resp.status in (301, 302, 303, 307, 308) and resp.getheader("Location"):
+            url = urljoin(url, resp.getheader("Location"))
+            continue
+        if resp.status >= 400:
+            raise OSError(f"HTTP {resp.status}: {url}")
+        body = gzip.decompress(resp.body) if resp.getheader("Content-Encoding") == "gzip" else resp.body
+        return body.decode(resp.msg.get_content_charset() or "utf-8", errors="replace")
+    raise OSError(f"zu viele Weiterleitungen: {url}")
 
 
 def text(el) -> str:
     return " ".join(el.get_text(" ").split()) if el else ""
+
+
+def initiator_line(el) -> str:
+    """Initiator line of the start page without the status note '(Zurückgezogen)', which wraps the women's share."""
+    if el is None:
+        return ""
+    for status in el.select("span.status"):
+        for note in status.find_all(string=True, recursive=False):
+            note.extract()
+    return text(el)
 
 
 def normalize_url(url: str) -> str:
@@ -84,12 +127,14 @@ def parse_index(html: str, page_url: str) -> tuple[str, list[dict]]:
         row = a.find_parent("li", class_="motion")
         owner = row.select_one("p.title a[class^=motionLink]") if row and is_amendment else None
         title_el = a.select_one(".motionTitle")
+        holder = a.find_parent("li", class_="amendment") if "amendmentTitle" in a.get("class", []) else row
         entries.setdefault(url, {
             "id": url,
             "type": "aenderungsantrag" if is_amendment else "antrag",
             "parent": urljoin(page_url, owner["href"]) if owner else "",
             "prefix": text(a.select_one(".motionPrefix")) if title_el else text(a),
             "title": text(title_el), "url": url,
+            "info": initiator_line(holder.find(class_="info", recursive=False) if holder else None),
         })
     return text(soup.h1), list(entries.values())
 
@@ -120,6 +165,16 @@ def gremien(raw: str) -> list[dict]:
     return [{"name": c, "kv": "", "type": "gremium"} for c in GREMIEN_ALIASES.get(raw, [raw])]
 
 
+def initiators(raw: str) -> tuple[int | None, list[dict]]:
+    """Self-stated women's share and initiators (role 1) from an initiator text, on the detail or the start page."""
+    resolution = RESOLUTION_RE.search(raw)  # only bodies (Gremien) carry a resolution date
+    quota = QUOTA_RE.search(raw)
+    cleaned = QUOTA_RE.sub("", MORE_RE.sub("", RESOLUTION_RE.sub("", raw))).strip()
+    names = split_initiators(cleaned, "gremium" if resolution else "person")
+    actors = [a for n in names for a in gremien(n)] if resolution else [person(n) for n in names]
+    return (int(quota.group(1)) if quota else None), [{**a, "role": 1} for a in actors]
+
+
 def parse_detail(html: str) -> tuple[dict, list[dict]]:
     """Meta data and participants (role 1 = Antragsteller*in, 0 = Unterstützer*in), one per actor."""
     soup = BeautifulSoup(html, PARSER, parse_only=DETAIL_PARTS)
@@ -128,19 +183,13 @@ def parse_detail(html: str) -> tuple[dict, list[dict]]:
     if init_td is None:
         raise NoInitiators(text(rows.get("Status")))
 
-    raw = text(init_td)
-    resolution = RESOLUTION_RE.search(raw)
-    quota = QUOTA_RE.search(raw)
-    cleaned = QUOTA_RE.sub("", MORE_RE.sub("", RESOLUTION_RE.sub("", raw))).strip()
+    women, people = initiators(text(init_td))
     meta = {
         "application": bool(APPLICATION_RE.match(text(soup.h1)))
         or any(text(h) in APPLICATION_SECTIONS for h in soup.select("h2[id$=_title]")),
         "status": text(rows.get("Status")),
-        "women": int(quota.group(1)) if quota else None,  # self-stated, published per entry only
+        "women": women,  # self-stated, published per entry only
     }
-    names = split_initiators(cleaned, "gremium" if resolution else "person")
-    initiators = [a for n in names for a in gremien(n)] if resolution else [person(n) for n in names]
-    people = [{**a, "role": 1} for a in initiators]
     section = soup.select_one("section#supporters")
     if section:
         items = section.select("ul.fullList li") or section.select("ul:not(.shortList) li")
@@ -212,7 +261,14 @@ def read_event(url: str, on_progress=lambda done, total: None) -> dict:
     def one(entry):
         nonlocal done
         try:
-            return load_detail(entry["url"])
+            if RESOLUTION_RE.search(entry["info"]):  # bodies: all on the start page, they never have supporters
+                women, people = initiators(entry["info"])
+                return {"application": False, "status": "", "women": women}, people
+            try:
+                return load_detail(entry["url"])
+            except OSError:
+                time.sleep(RETRY_PAUSE_SECONDS)
+                return load_detail(entry["url"])
         except OSError:
             return FAILED
         finally:

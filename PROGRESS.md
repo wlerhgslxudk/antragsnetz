@@ -68,3 +68,13 @@
 - SignPath-Antrag vom Nutzer gestellt (Kategorie Productivity). Schwachpunkt: Reputation (Projekt neu).
   Nach Zusage: Variablen SIGNPATH_ORGANIZATION_ID/PROJECT_SLUG/POLICY_SLUG + Secret SIGNPATH_API_TOKEN, Artefakt-
   Konfiguration aus `signpath/` in SignPath eintragen, dann signiertes v0.1.1.
+
+## 2026-12-07: Schneller einlesen, Standby
+
+- Offene Verbindung je Abruf-Faden (http.client, gzip) statt neuer TLS-Verbindung je Seite: ~1,0 s → ~0,2 s pro Seite.
+- Einträge von Gremien (Startseite zeigt „dort beschlossen“) werden nicht mehr einzeln abgerufen: Gremien haben nie
+  Unterstützende, Initiator*innen und Frauenanteil stehen auf der Startseite (Status-Hinweis „(Zurückgezogen)“ wird
+  entfernt). 52bdk-Cache: 484 statt 945 Seiten, Ergebnis identisch (924 Einträge, 48.742 Beteiligungen, Frauenanteile).
+- Live 52bdk: 800 von 970 Einträgen nach 201 s (vorher 7,7 min für alle); der Rest hing, weil der Rechner in den
+  Standby ging (Nutzer). Deshalb: `awake.py` verhindert Standby während eines Laufs (Windows SetThreadExecutionState,
+  macOS caffeinate; Deckel zu / manueller Standby bleibt möglich), und jede Seite wird nach 10 s Pause einmal neu versucht.

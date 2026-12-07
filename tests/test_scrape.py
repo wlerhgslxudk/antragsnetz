@@ -63,3 +63,13 @@ def test_link_must_be_http():
     with pytest.raises(ValueError):
         scrape.normalize_url("antraege.gruene.de/52bdk")
     assert scrape.normalize_url(" https://antraege.gruene.de/52bdk/ ") == "https://antraege.gruene.de/52bdk"
+
+
+def test_start_page_line_drops_status_note_but_keeps_womens_share():
+    html = ('<li class="motion"><p class="title"><a class="motionLink1" href="/tk/a-1"><span class="motionPrefix">A-1</span>'
+            '<span class="motionTitle">T</span></a></p><p class="info">BAG Test (dort beschlossen am: 01.10.2026) '
+            '<span class="status">(Zurückgezogen)<span class="womenQuota">(Frauenanteil: 40%)</span></span></p></li>')
+    _, entries = scrape.parse_index(html, "https://example.org/tk")
+    assert entries[0]["info"] == "BAG Test (dort beschlossen am: 01.10.2026) (Frauenanteil: 40%)"
+    women, people = scrape.initiators(entries[0]["info"])
+    assert women == 40 and [(p["name"], p["type"], p["role"]) for p in people] == [("BAG Test", "gremium", 1)]
