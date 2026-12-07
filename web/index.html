@@ -73,9 +73,11 @@
 
     <div id="network" class="panel" data-panel hidden>
       <div class="controls">
-        <label>Mindeststärke <input id="n-min" type="number" min="2" value="2" class="small"></label>
+        <label>Netz <select id="n-kind"><option value="cosign">Kozeichnung (gemeinsam gezeichnet)</option><option value="support">Unterstützung (wer unterstützt wen)</option></select></label>
+        <label><span id="n-min-label">Mindeststärke</span> <input id="n-min" type="number" min="2" value="2" class="small"></label>
+        <label data-kind="cosign">Enge ab <input id="n-close" type="range" min="0" max="80" step="5" value="0"> <output id="n-close-out">0 %</output></label>
         <label>höchstens <input id="n-max" type="range" min="100" max="3000" step="100" value="1500"> <output id="n-max-out">1.500</output> Akteure</label>
-        <label>Größe <select id="n-size"><option value="pagerank">PageRank</option><option value="supportIn">erhaltene Unterstützungen</option><option value="partners">Partner*innen</option></select></label>
+        <label>Größe <select id="n-size"></select></label>
         <label>Name suchen <input id="n-search" type="search" placeholder="mind. 2 Zeichen"></label>
       </div>
       <div id="n-matches" class="matches"></div>
@@ -87,16 +89,25 @@
       </div>
       <div id="n-legend" class="legend"></div>
       <div id="n-info"></div>
-      <p class="hint">Verbindung A–B: A hat einen Antrag oder ÄA von B unterstützt oder umgekehrt; Stärke = Zahl solcher
-        Unterstützungen. Gezeigt werden die am stärksten verbundenen Akteure. Gruppen: Louvain-Verfahren; Zusammenhalt = wie
+      <p class="hint" data-kind="cosign">Verbindung A–B: A und B stehen gemeinsam unter mindestens drei Anträgen oder ÄA
+        (als Antragsteller*in oder Unterstützer*in). Enge = Anteil der gemeinsamen an allen Einträgen, die eine*r der beiden
+        gezeichnet hat (100 % = beide haben genau dasselbe gezeichnet). Je enger zwei sind, desto stärker ziehen sie sich an
+        (wie ForceAtlas2 mit LinLog in Gephi): Ballungen sind Leute, die viel gemeinsam zeichnen. Wie weit entfernte Ballungen
+        auseinanderliegen, ist nur grob deutbar. Gezeigt werden die am engsten verbundenen Akteure. Gruppen: Louvain-Verfahren
+        nach Enge; Zusammenhalt = wie gleich die Gruppe in vier weiteren Durchläufen herauskommt (1 = immer gleich, unter 0,5
+        unsicher). Gremien zeichnen keine fremden Anträge mit und kommen deshalb kaum vor. Klick auf einen Punkt zeigt das
+        Umfeld, Mausrad zoomt.</p>
+      <p class="hint" data-kind="support" hidden>Verbindung A–B: A hat einen Antrag oder ÄA von B unterstützt oder umgekehrt; Stärke = Zahl solcher
+        Unterstützungen. Gezeigt werden die am stärksten verbundenen Akteure; Gruppen: Louvain-Verfahren; Zusammenhalt = wie
         gleich die Gruppe in vier weiteren Durchläufen herauskommt (1 = immer gleich, unter 0,5 unsicher). PageRank: wer von
         gut unterstützten Akteuren unterstützt wird, zählt mehr (1 = Durchschnitt). Vermittlung: wie oft jemand auf kürzesten
         Wegen zwischen anderen liegt. Anträge von Gremien haben keine Unterstützenden, Gremien kommen im Netz deshalb nicht vor.
         Klick auf einen Punkt zeigt das Umfeld, Mausrad zoomt.</p>
       <h3>Gruppen</h3>
       <div id="t-groups"></div>
-      <h3>Zentrale Akteure nach <select id="n-rank"><option value="pagerank">PageRank</option><option value="betweenness">Vermittlung</option><option value="partners">Partner*innen</option><option value="supportIn">erhaltenen Unterstützungen</option></select></h3>
+      <h3>Zentrale Akteure nach <select id="n-rank"></select></h3>
       <div id="t-central"></div>
+      <div data-kind="cosign"><h3>Engste Paare</h3><div id="t-close"></div></div>
     </div>
 
     <div id="regions" class="panel" data-panel hidden>

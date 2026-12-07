@@ -272,7 +272,7 @@ function showProfile(a0) {
     return [{ html: `<a href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(x.prefix || "–")}</a>` }, entryTitle(e), ROLE_LABEL[r]];
   });
   const a = DATA.actors[a0];
-  const inNet = DATA.net.group[a0] !== null;
+  const inNet = Object.values(DATA.net).some((net) => net.group[a0] !== null);
   $("profile").innerHTML = `<div class="profile">
     <p><strong>${escapeHtml(a.name)}</strong>${a.kv ? ` · ${escapeHtml(a.kv)}` : ""} · ${a.type === "person" ? "Person" : "Gremium"}
       · ${fmt(mine.length)} Einträge, davon ${fmt(asInit)} als Antragsteller*in und ${fmt(mine.length - asInit)} als Unterstützer*in

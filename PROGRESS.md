@@ -119,3 +119,21 @@
   Lösung: `certifi` (reine Daten) zusätzlich zu den Systemzertifikaten laden. Lokal nachgestellt: ohne CA-Speicher derselbe
   Fehler, nur mit certifi gehen antraege.gruene.de, gruene-nrw.antragsgruen.de, bdk40.antragsgruen.de.
 - Starttest prüft jetzt eine HTTPS-Anfrage aus dem gebauten Programm (github.com → „keine Anträge“, kein Zertifikatsfehler).
+
+## 2026-12-07: Kozeichnungsnetz, Ballungen durch Abstand
+
+- Nutzer fand in Gephi (51. BDK) das Kozeichnungsnetz am aussagekräftigsten. Netzwerk-Reiter hat jetzt die Auswahl
+  Kozeichnung (Vorgabe) / Unterstützung.
+- `netz.py`: Kozeichnung = gemeinsam unter einem Eintrag (Antragsteller*in oder Unterstützer*in), Paare ab 3 gemeinsamen
+  Einträgen; Enge = Jaccard (gemeinsame ÷ alle Einträge, die eine*r der beiden gezeichnet hat); Louvain nach Enge.
+  Gemessen (51. BDK, Modularität): Zahl gemeinsamer Einträge 0,50, Jaccard 0,75. Für das Unterstützungsnetz gibt es
+  keine Enge (Anteil bei allen Paaren ~1 %, weil Unterstützende und Antragsteller*innen sehr verschieden aktiv sind).
+  Rechenzeit Kozeichnung +10 s (51.) bzw. +18 s (52.), Daten an die Seite 3,5 / 6,5 MB.
+- Layout Kozeichnung: LinLog-Anziehung (wie ForceAtlas2/LinLog in Gephi) gewichtet nach Enge, plus Mindestabstand.
+  Abgestimmt offline auf der 51. BDK: Gruppen-Silhouette 0,60 statt 0,31, keine übereinanderliegenden Punkte (ohne
+  Mindestabstand lagen 83 % aufeinander). Unterstützungsnetz behält das alte Layout (LinLog trennte dort schlechter).
+  Layout dauert ~9 s bei 1.500 Akteuren / 77.000 Verbindungen; Linien in 4 Breiten je ein Canvas-Pfad.
+- Neu: Regler „Enge ab“, Klick zeigt engste Partner*innen (Enge, gemeinsame Einträge), Tabelle „Engste Paare“.
+  Paare mit 100 % und vielen Einträgen können auch dieselbe Person mit zwei KV-Schreibweisen sein.
+- Geprüft per Playwright mit den 51bdk-Daten aus antragsnetzwerk (offline, ohne Abruf): keine Fehler in der Konsole,
+  Umschalten, Regler, Klick, Tabellen. Sichtprüfung neben dem Gephi-Bild steht beim Nutzer aus.

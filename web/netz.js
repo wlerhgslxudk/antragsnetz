@@ -1,6 +1,6 @@
 "use strict";
-// Network tab: support network of the event (computed in netz.py), laid out with d3-force on a canvas.
-// Uses $, el, fmt, escapeHtml, actorLabel and DATA from app.js.
+// Network tab: co-signing and support network of the event (computed in netz.py), laid out with d3-force on a canvas.
+// Uses $, el, fmt, pct, escapeHtml, actorLabel, showTab, MIN_SEARCH and DATA from app.js.
 
 const NET_TICKS = 300;
 const NET_MIN_GROUP = 5;
@@ -14,13 +14,54 @@ const HIT_PX = 8;
 const FADE = 0.12;
 const MARK_MAX_MATCHES = 12;
 const CENTRAL_N = 15;
-const METRIC_LABEL = { pagerank: "PageRank", betweenness: "Vermittlung", partners: "Partner*innen", supportIn: "erhaltene Unterstützungen" };
+const CLOSE_PAIRS_N = 25;
+// Co-signing layout: attraction grows only with the log of the distance (LinLog, as in Gephi's ForceAtlas2) and with
+// closeness, so closely tied actors form clumps apart from the rest; a minimum spacing keeps clumps readable.
+// Tuned on the 51st BDK: groups separate clearly (silhouette 0.6 vs 0.3 before) and no points sit on top of each other.
+// The support network keeps the plain layout: LinLog separated its groups worse there.
+const ATTRACTION = 6;
+const REPULSION = 3;
+const GRAVITY = 0.05;
+const SPACING = 5;
+const SUPPORT_FULL_W = 16; // support edges of this weight or more get the widest line
+// Lines: a few widths, one canvas path each (tens of thousands of lines would otherwise stall zooming).
+const LINE_WIDTHS = 4;
+const LINE_ALPHA = [0.03, 0.12]; // fainter the more lines there are
+const LINE_ALPHA_LINES = 2000;
 
-const NET = { view: null, viewKey: "", transform: d3.zoomIdentity, selected: null, highlight: [], marked: new Set(), top: null };
+const KIND = {
+  cosign: {
+    minLabel: "mind. gemeinsame Einträge",
+    metrics: { partners: "Partner*innen", entries: "gezeichnete Einträge" },
+    topBy: "partners",
+    pull: (l) => l.s,
+    layout: (sim, links, nb) => sim
+      .force("pull", linLog(links))
+      .force("charge", d3.forceManyBody().strength((d) => -REPULSION * Math.sqrt(nb[d.k].size + 1)).theta(0.9))
+      .force("space", d3.forceCollide(SPACING))
+      .force("x", d3.forceX().strength(GRAVITY)).force("y", d3.forceY().strength(GRAVITY)),
+  },
+  support: {
+    minLabel: "Mindeststärke",
+    metrics: { pagerank: "PageRank", betweenness: "Vermittlung", partners: "Partner*innen", supportIn: "erhaltene Unterstützungen" },
+    sizes: ["pagerank", "supportIn", "partners"],
+    topBy: "pagerank",
+    pull: (l) => Math.min(1, Math.log2(l.w) / Math.log2(SUPPORT_FULL_W)),
+    layout: (sim, links) => sim
+      .force("link", d3.forceLink(links).distance(18))
+      .force("charge", d3.forceManyBody().strength(-12).theta(0.9).distanceMax(400))
+      .force("x", d3.forceX().strength(0.04)).force("y", d3.forceY().strength(0.04)),
+  },
+};
+
+const NET = { kind: "cosign", edges: [], view: null, viewKey: "", transform: d3.zoomIdentity, selected: null, highlight: [], marked: new Set(), top: null };
 let netZoom;
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const curNet = () => DATA.net[NET.kind];
+const options = (labels, keys) => keys.map((k) => `<option value="${k}">${escapeHtml(labels[k])}</option>`).join("");
 
 function setupNet() {
+  $("n-kind").addEventListener("change", (ev) => { setKind(ev.target.value); renderNet(); });
   $("n-size").addEventListener("change", () => { drawNet(); renderNetLegend(); });
   $("n-rank").addEventListener("change", renderCentral);
   $("n-search").addEventListener("input", (ev) => renderNetMatches(ev.target.value.trim().toLowerCase()));
@@ -34,8 +75,9 @@ function setupNet() {
     if (grp) toggleGroup(Number(grp.dataset.group));
   });
   let timer;
-  ["n-min", "n-max"].forEach((id) => $(id).addEventListener("input", () => {
+  ["n-min", "n-max", "n-close"].forEach((id) => $(id).addEventListener("input", () => {
     $("n-max-out").textContent = fmt(Number($("n-max").value));
+    $("n-close-out").textContent = pct(Number($("n-close").value) / 100);
     clearTimeout(timer);
     timer = setTimeout(renderNet, NET_INPUT_PAUSE);
   }));
@@ -50,27 +92,49 @@ function setupNet() {
 
 /** Called once per new event. */
 function resetNet() {
-  const net = DATA.net;
-  const members = new Map();
-  net.group.forEach((g, k) => { if (g !== null) { if (!members.has(g)) members.set(g, []); members.get(g).push(k); } });
-  NET.top = new Map([...members].map(([g, ks]) => [g, ks.sort((x, y) => net.pagerank[y] - net.pagerank[x]).slice(0, NET_TOP_MEMBERS)]));
-  NET.highlight = net.groups.size.slice(0, NET_HIGHLIGHT_MAX).map((_, g) => g);
   NET.marked.clear();
-  NET.viewKey = "";
-  NET.view = null;
   $("n-search").value = "";
   $("n-matches").replaceChildren();
+  setKind("cosign");
+}
+
+/** Switches between co-signing and support network: controls, texts, edges and group colours. */
+function setKind(kind) {
+  const k = KIND[kind];
+  const net = DATA.net[kind];
+  NET.kind = kind;
+  $("n-kind").value = kind;
+  $("n-min-label").textContent = k.minLabel;
+  $("n-min").min = net.minEdge;
+  $("n-min").value = net.minEdge;
+  $("n-close").value = 0;
+  $("n-close-out").textContent = pct(0);
+  $("n-size").innerHTML = options(k.metrics, k.sizes ?? Object.keys(k.metrics));
+  $("n-rank").innerHTML = options(k.metrics, Object.keys(k.metrics));
+  document.querySelectorAll("#network [data-kind]").forEach((x) => { x.hidden = x.dataset.kind !== kind; });
+  const E = net.edges;
+  NET.edges = [];
+  for (let j = 0; j < E.length; j += net.stride) NET.edges.push([E[j], E[j + 1], E[j + 2], net.stride === 4 ? E[j + 3] : null]);
+  const members = new Map();
+  net.group.forEach((g, a) => { if (g !== null) { if (!members.has(g)) members.set(g, []); members.get(g).push(a); } });
+  const by = net[k.topBy];
+  NET.top = new Map([...members].map(([g, as]) => [g, as.sort((x, y) => by[y] - by[x]).slice(0, NET_TOP_MEMBERS)]));
+  NET.highlight = net.groups.size.slice(0, NET_HIGHLIGHT_MAX).map((_, g) => g);
+  NET.viewKey = "";
+  NET.view = null;
+  NET.selected = null;
 }
 
 async function renderNet() {
-  const net = DATA.net;
+  const net = curNet();
   const minW = Math.max(net.minEdge, Number($("n-min").value) || net.minEdge);
+  const minS = NET.kind === "cosign" ? Number($("n-close").value) / 100 : 0;
   const maxN = Number($("n-max").value);
-  const key = `${minW}|${maxN}`;
+  const key = `${NET.kind}|${minW}|${minS}|${maxN}`;
   if (key !== NET.viewKey) {
     $("n-loading").hidden = false;
     await new Promise((r) => setTimeout(r, 30)); // let the notice paint before the layout blocks the page
-    NET.view = buildView(net, minW, maxN);
+    NET.view = buildView(minW, minS, maxN);
     $("n-loading").hidden = true;
     NET.viewKey = key;
     NET.selected = null;
@@ -82,30 +146,51 @@ async function renderNet() {
   renderMarked();
   renderGroups();
   renderCentral();
+  renderClosePairs();
 }
 
-/** Strongest actors among edges >= minW, laid out once per setting. */
-function buildView(net, minW, maxN) {
-  const E = net.edges;
+/** LinLog attraction along each link, scaled by how closely the two are tied (l.p, 0–1). */
+function linLog(links) {
+  const force = (alpha) => {
+    for (const l of links) {
+      const a = l.source;
+      const b = l.target;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const d = Math.hypot(dx, dy) || 1e-6;
+      const m = (alpha * ATTRACTION * l.p * Math.log1p(d)) / d;
+      a.vx += dx * m; a.vy += dy * m; b.vx -= dx * m; b.vy -= dy * m;
+    }
+  };
+  force.initialize = () => {};
+  return force;
+}
+
+/** The most closely tied actors among the edges that pass the filters, laid out once per setting. */
+function buildView(minW, minS, maxN) {
+  const kept = NET.edges.filter(([, , w, s]) => w >= minW && (s === null || s >= minS));
+  const tie = NET.kind === "cosign" ? (e) => e[3] : (e) => e[2];
   const strength = new Float64Array(DATA.actors.length);
-  for (let k = 0; k < E.length; k += 3) if (E[k + 2] >= minW) { strength[E[k]] += E[k + 2]; strength[E[k + 1]] += E[k + 2]; }
+  kept.forEach((e) => { strength[e[0]] += tie(e); strength[e[1]] += tie(e); });
   const linked = [...strength.keys()].filter((i) => strength[i] > 0);
   const top = new Set(linked.sort((x, y) => strength[y] - strength[x]).slice(0, maxN));
-  const raw = [];
-  for (let k = 0; k < E.length; k += 3) if (E[k + 2] >= minW && top.has(E[k]) && top.has(E[k + 1])) raw.push([E[k], E[k + 1], E[k + 2]]);
+  const raw = kept.filter(([a, b]) => top.has(a) && top.has(b));
   const used = [...new Set(raw.flatMap(([a, b]) => [a, b]))];
-  const local = new Map(used.map((i, k) => [i, k]));
   const nodes = used.map((i, k) => ({ i, k }));
-  const links = raw.map(([a, b, w]) => ({ source: local.get(a), target: local.get(b), w }));
-  const sim = d3.forceSimulation(nodes)
-    .force("link", d3.forceLink(links).distance(18))
-    .force("charge", d3.forceManyBody().strength(-12).theta(0.9).distanceMax(400))
-    .force("x", d3.forceX().strength(0.04)).force("y", d3.forceY().strength(0.04))
-    .stop();
-  for (let t = 0; t < NET_TICKS; t++) sim.tick();
+  const byActor = new Map(nodes.map((d) => [d.i, d]));
+  const pull = KIND[NET.kind].pull;
+  const links = raw.map(([a, b, w, s]) => {
+    const l = { source: byActor.get(a), target: byActor.get(b), w, s };
+    l.p = pull(l);
+    return l;
+  });
   const nb = nodes.map(() => new Set());
   links.forEach((l) => { nb[l.source.k].add(l.target.k); nb[l.target.k].add(l.source.k); });
-  return { nodes, links, nb, minW, available: linked.length, quad: d3.quadtree(nodes, (d) => d.x, (d) => d.y), byActor: new Map(nodes.map((d) => [d.i, d])) };
+  const sim = KIND[NET.kind].layout(d3.forceSimulation(nodes).stop(), links, nb);
+  for (let t = 0; t < NET_TICKS; t++) sim.tick();
+  const byWidth = Array.from({ length: LINE_WIDTHS }, () => []);
+  links.forEach((l) => byWidth[Math.min(LINE_WIDTHS - 1, Math.floor(l.p * LINE_WIDTHS))].push(l));
+  return { nodes, links, byWidth, nb, minW, minS, available: linked.length, quad: d3.quadtree(nodes, (d) => d.x, (d) => d.y), byActor };
 }
 
 function fitNet() {
@@ -123,8 +208,19 @@ function fitNet() {
 const palette = () => ({ s: [css("--series-1"), css("--series-2"), css("--series-3")], light: css("--node-other"), surface: css("--bg") });
 
 function netColor(a, pal) {
-  const slot = NET.highlight.indexOf(DATA.net.group[a]);
+  const slot = NET.highlight.indexOf(curNet().group[a]);
   return slot >= 0 ? pal.s[slot] : pal.light;
+}
+
+const lineWidth = (b, t) => (0.3 + (1.5 * (b + 0.5)) / LINE_WIDTHS) / t.k;
+
+function drawLines(ctx, t, keep) {
+  NET.view.byWidth.forEach((ls, b) => {
+    ctx.lineWidth = lineWidth(b, t);
+    ctx.beginPath();
+    for (const l of ls) if (keep(l)) { ctx.moveTo(l.source.x, l.source.y); ctx.lineTo(l.target.x, l.target.y); }
+    ctx.stroke();
+  });
 }
 
 function drawNet() {
@@ -142,20 +238,19 @@ function drawNet() {
   const pal = palette();
   const { nodes, links, nb } = NET.view;
   const sel = NET.selected;
-  const metric = DATA.net[$("n-size").value];
+  const metric = curNet()[$("n-size").value];
   const radius = d3.scaleSqrt().domain([0, d3.max(nodes, (d) => metric[d.i]) || 1]).range(NODE_R);
   const near = (k) => sel === null || k === sel || nb[sel].has(k);
+  const ego = (l) => l.source.k === sel || l.target.k === sel;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
   ctx.translate(t.x, t.y);
   ctx.scale(t.k, t.k);
   ctx.strokeStyle = css("--muted");
-  for (const l of links) {
-    const ego = sel !== null && (l.source.k === sel || l.target.k === sel);
-    ctx.globalAlpha = sel === null ? 0.12 : ego ? 0.7 : 0.03;
-    ctx.lineWidth = (0.4 + Math.log2(l.w) * 0.35) / t.k;
-    ctx.beginPath(); ctx.moveTo(l.source.x, l.source.y); ctx.lineTo(l.target.x, l.target.y); ctx.stroke();
-  }
+  const alpha = Math.max(LINE_ALPHA[0], Math.min(LINE_ALPHA[1], LINE_ALPHA_LINES / Math.max(links.length, 1)));
+  ctx.globalAlpha = sel === null ? alpha : LINE_ALPHA[0] / 2;
+  drawLines(ctx, t, sel === null ? () => true : (l) => !ego(l));
+  if (sel !== null) { ctx.globalAlpha = 0.7; drawLines(ctx, t, ego); }
   const scale = 1 / Math.sqrt(t.k);
   for (const d of nodes) {
     ctx.globalAlpha = near(d.k) ? 1 : FADE;
@@ -232,8 +327,9 @@ function netTip(ev) {
   const tip = $("n-tip");
   if (!d) { tip.hidden = true; return; }
   const a = DATA.actors[d.i];
+  const net = curNet();
   const rect = ev.target.getBoundingClientRect();
-  tip.innerHTML = `<strong>${escapeHtml(a.name)}</strong>${a.kv ? ` · ${escapeHtml(a.kv)}` : ""}<br>Gruppe ${DATA.net.group[d.i] + 1} · ${fmt(DATA.net.partners[d.i])} Partner*innen`;
+  tip.innerHTML = `<strong>${escapeHtml(a.name)}</strong>${a.kv ? ` · ${escapeHtml(a.kv)}` : ""}<br>Gruppe ${net.group[d.i] + 1} · ${fmt(net.partners[d.i])} Partner*innen`;
   tip.style.left = `${Math.min(ev.clientX - rect.left + 12, rect.width - 290)}px`;
   tip.style.top = `${ev.clientY - rect.top + 12}px`;
   tip.hidden = false;
@@ -243,28 +339,30 @@ function renderNetLegend() {
   // classes instead of inline colours: the page's CSP forbids style attributes
   const sw = (cls, label) => `<span><span class="swatch ${cls}"></span>${escapeHtml(label)}</span>`;
   const items = [...NET.highlight.map((g, i) => sw(`sw-${i + 1}`, `Gruppe ${g + 1}`)), sw("sw-other", "andere Gruppen")];
-  const { nodes, links, minW, available } = NET.view;
+  const { nodes, links, minW, minS, available } = NET.view;
   const maxN = Number($("n-max").value);
-  const scope = !nodes.length ? " – keine Verbindungen ab dieser Stärke"
-    : available <= maxN ? ` (alle mit Verbindungen ab dieser Stärke)` : ` von ${fmt(available)} mit Verbindungen ab dieser Stärke`;
+  const filter = NET.kind === "cosign" ? `ab ${minW} gemeinsamen Einträgen${minS ? ` und ${pct(minS)} Enge` : ""}` : `ab Stärke ${minW}`;
+  const scope = !nodes.length ? " – keine Verbindungen mit diesen Einstellungen"
+    : available <= maxN ? " (alle mit solchen Verbindungen)" : ` von ${fmt(available)} mit solchen Verbindungen`;
   $("n-legend").innerHTML = items.join("")
-    + `<span>${fmt(nodes.length)} Akteure${escapeHtml(scope)}, ${fmt(links.length)} Verbindungen ab Stärke ${minW} · Größe: ${escapeHtml(METRIC_LABEL[$("n-size").value])}</span>`;
+    + `<span>${fmt(nodes.length)} Akteure${escapeHtml(scope)}, ${fmt(links.length)} Verbindungen ${escapeHtml(filter)} · Größe: ${escapeHtml(KIND[NET.kind].metrics[$("n-size").value])}</span>`;
 }
+
+const closeText = (w, s) => (s === null ? fmt(w) : `${pct(s)}, ${fmt(w)} gemeinsam`);
 
 function renderNetInfo() {
   const v = NET.view;
   if (!v || NET.selected === null) { $("n-info").innerHTML = ""; return; }
-  const net = DATA.net;
+  const net = curNet();
   const k = v.nodes[NET.selected].i;
-  const E = net.edges;
-  const partners = [];
-  for (let j = 0; j < E.length; j += 3) {
-    if (E[j] === k) partners.push([E[j + 1], E[j + 2]]);
-    else if (E[j + 1] === k) partners.push([E[j], E[j + 2]]);
-  }
-  partners.sort((x, y) => y[1] - x[1]);
-  $("n-info").innerHTML = `<p>${actorButton(k)} · <button type="button" class="link" data-profile="${k}">Profil</button> · Gruppe ${net.group[k] + 1} · PageRank ${net.pagerank[k].toFixed(2).replace(".", ",")} · ${fmt(net.partners[k])} Partner*innen · ${fmt(net.supportIn[k])} erhaltene Unterstützungen</p>
-    <p class="hint">Stärkste Verbindungen (ab Stärke ${net.minEdge}): ${partners.slice(0, EGO_PARTNERS).map(([p, w]) => `${actorButton(p)} (${fmt(w)})`).join(", ") || "keine"}</p>`;
+  const partners = NET.edges.filter(([a, b]) => a === k || b === k).map(([a, b, w, s]) => [a === k ? b : a, w, s]);
+  partners.sort((x, y) => (y[2] ?? 0) - (x[2] ?? 0) || y[1] - x[1]);
+  const facts = NET.kind === "cosign"
+    ? `${fmt(net.entries[k])} gezeichnete Einträge`
+    : `PageRank ${net.pagerank[k].toFixed(2).replace(".", ",")} · ${fmt(net.supportIn[k])} erhaltene Unterstützungen`;
+  const title = NET.kind === "cosign" ? "Engste Partner*innen (Enge, gemeinsame Einträge)" : `Stärkste Verbindungen (ab Stärke ${net.minEdge})`;
+  $("n-info").innerHTML = `<p>${actorButton(k)} · <button type="button" class="link" data-profile="${k}">Profil</button> · Gruppe ${net.group[k] + 1} · ${fmt(net.partners[k])} Partner*innen · ${facts}</p>
+    <p class="hint">${title}: ${partners.slice(0, EGO_PARTNERS).map(([p, w, s]) => `${actorButton(p)} (${closeText(w, s)})`).join(", ") || "keine"}</p>`;
 }
 
 function toggleGroup(g) {
@@ -276,27 +374,40 @@ function toggleGroup(g) {
 }
 
 function renderGroups() {
-  const { groups } = DATA.net;
+  const { groups } = curNet();
   const rows = groups.size.map((size, g) => ({ g, size, coh: groups.cohesion[g] })).filter((r) => r.size >= NET_MIN_GROUP).slice(0, NET_GROUPS_SHOWN);
   const body = rows.map((r) => `<tr><td>Gruppe ${r.g + 1}</td><td class="num">${fmt(r.size)}</td>
     <td class="num">${r.coh.toFixed(2).replace(".", ",")}${r.coh < 0.5 ? " (unsicher)" : ""}</td>
     <td>${NET.top.get(r.g).map(actorButton).join(", ")}</td>
     <td><button type="button" class="ghost" data-group="${r.g}">${NET.highlight.includes(r.g) ? "nicht mehr hervorheben" : "hervorheben"}</button></td></tr>`).join("");
   $("t-groups").innerHTML = rows.length
-    ? `<table><thead><tr><th>Gruppe</th><th class="num">Mitglieder</th><th class="num">Zusammenhalt</th><th>wichtigste Mitglieder (PageRank)</th><th></th></tr></thead><tbody>${body}</tbody></table>
+    ? `<table><thead><tr><th>Gruppe</th><th class="num">Mitglieder</th><th class="num">Zusammenhalt</th><th>wichtigste Mitglieder (${escapeHtml(KIND[NET.kind].metrics[KIND[NET.kind].topBy])})</th><th></th></tr></thead><tbody>${body}</tbody></table>
        <p class="hint">${fmt(groups.size.length)} Gruppen insgesamt, hier die mit mindestens ${NET_MIN_GROUP} Mitgliedern.</p>`
-    : '<p class="hint">Keine Gruppen – in dieser Veranstaltung gibt es kaum Unterstützungen.</p>';
+    : '<p class="hint">Keine Gruppen – in dieser Veranstaltung gibt es dafür zu wenige Verbindungen.</p>';
 }
 
 function renderCentral() {
-  const net = DATA.net;
+  const net = curNet();
+  const metrics = KIND[NET.kind].metrics;
   const v = net[$("n-rank").value];
   const top = [...v.keys()].filter((k) => net.group[k] !== null).sort((x, y) => v[y] - v[x]).slice(0, CENTRAL_N);
   const num = (x) => x.toLocaleString("de-DE", { maximumFractionDigits: 3 });
-  $("t-central").innerHTML = `<table><thead><tr><th>Name</th><th>KV</th><th>Gruppe</th><th class="num">PageRank</th><th class="num">Vermittlung</th>
-    <th class="num">Partner*innen</th><th class="num">erhaltene Unterstützungen</th></tr></thead><tbody>${top.map((k) => `<tr>
-    <td><button type="button" class="link" data-mark="${k}">${escapeHtml(DATA.actors[k].name)}</button></td><td>${escapeHtml(DATA.actors[k].kv)}</td>
-    <td>Gruppe ${net.group[k] + 1}</td><td class="num">${num(net.pagerank[k])}</td><td class="num">${num(net.betweenness[k])}</td>
-    <td class="num">${fmt(net.partners[k])}</td><td class="num">${fmt(net.supportIn[k])}</td></tr>`).join("")}</tbody></table>`;
+  $("t-central").innerHTML = `<table><thead><tr><th>Name</th><th>KV</th><th>Gruppe</th>${Object.values(metrics).map((m) => `<th class="num">${escapeHtml(m)}</th>`).join("")}</tr></thead>
+    <tbody>${top.map((k) => `<tr><td><button type="button" class="link" data-mark="${k}">${escapeHtml(DATA.actors[k].name)}</button></td>
+    <td>${escapeHtml(DATA.actors[k].kv)}</td><td>Gruppe ${net.group[k] + 1}</td>${Object.keys(metrics).map((m) => `<td class="num">${num(net[m][k])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+/** Co-signing only: pairs with the highest closeness among those with at least n-min shared entries. */
+function renderClosePairs() {
+  if (NET.kind !== "cosign") return;
+  const minW = NET.view.minW;
+  const pairs = NET.edges.filter(([, , w]) => w >= minW).sort((x, y) => y[3] - x[3] || y[2] - x[2]).slice(0, CLOSE_PAIRS_N);
+  const group = curNet().group;
+  $("t-close").innerHTML = pairs.length
+    ? `<table><thead><tr><th>Person</th><th>Person</th><th>Gruppe</th><th class="num">gemeinsame Einträge</th><th class="num">Enge</th></tr></thead><tbody>${pairs.map(([a, b, w, s]) => `<tr>
+      <td>${actorButton(a)}</td><td>${actorButton(b)}</td><td>${group[a] === group[b] ? `Gruppe ${group[a] + 1}` : "verschiedene"}</td>
+      <td class="num">${fmt(w)}</td><td class="num">${pct(s)}</td></tr>`).join("")}</tbody></table>
+      <p class="hint">Paare mit mindestens ${fmt(minW)} gemeinsamen Einträgen (Einstellung oben), nach Enge, bei Gleichstand nach Zahl.</p>`
+    : '<p class="hint">Keine Paare mit so vielen gemeinsamen Einträgen.</p>';
 }
 setupNet();
