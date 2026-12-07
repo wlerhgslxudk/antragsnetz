@@ -61,8 +61,16 @@ def test_candidacies_are_dropped_with_their_amendments():
 
 def test_link_must_be_http():
     with pytest.raises(ValueError):
-        scrape.normalize_url("antraege.gruene.de/52bdk")
+        scrape.normalize_url("ftp://antraege.gruene.de/52bdk")
+    with pytest.raises(ValueError):
+        scrape.normalize_url("   ")
     assert scrape.normalize_url(" https://antraege.gruene.de/52bdk/ ") == "https://antraege.gruene.de/52bdk"
+    assert scrape.normalize_url("http://bdk40.antragsgruen.de/40") == "http://bdk40.antragsgruen.de/40"
+
+
+def test_link_without_scheme_gets_https():
+    assert scrape.normalize_url("antraege.gruene.de/52bdk") == "https://antraege.gruene.de/52bdk"
+    assert scrape.normalize_url(" gruene-nrw.antragsgruen.de/ ") == "https://gruene-nrw.antragsgruen.de"
 
 
 def test_start_page_line_drops_status_note_but_keeps_womens_share():

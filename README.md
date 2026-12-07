@@ -13,7 +13,7 @@ stellt, wer sie unterstützt, und wie das zusammenhängt.
    dann liegt dort `Antragsnetz.app`.
 2. Starten. Es öffnet sich der Browser mit der Antragsnetz-Seite (unter Windows zusätzlich ein Fenster mit einem
    kurzen Hinweis).
-3. Den Link zur Startseite der Veranstaltung einfügen, z. B. `https://antraege.gruene.de/52bdk`, und auf **Auswerten** klicken.
+3. Den Link zur Startseite der Veranstaltung einfügen, z. B. `antraege.gruene.de/52bdk` (mit oder ohne `https://`), und auf **Auswerten** klicken.
 4. Zum Beenden auf **Beenden** klicken oder das Fenster schließen. Danach sind alle Daten weg.
 
 Python wird nicht benötigt.

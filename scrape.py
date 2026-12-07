@@ -119,10 +119,11 @@ def initiator_line(el) -> str:
 
 
 def normalize_url(url: str) -> str:
-    """Event start page from a pasted link; only http(s) with a host is accepted."""
-    parts = urlsplit(url.strip())
+    """Event start page from a pasted link; without a scheme https is assumed, other schemes are refused."""
+    url = url.strip()
+    parts = urlsplit(url if "://" in url else f"https://{url}")
     if parts.scheme not in ("http", "https") or not parts.netloc:
-        raise ValueError("Bitte einen vollständigen Link einfügen, z. B. https://antraege.gruene.de/52bdk")
+        raise ValueError("Bitte den Link zur Veranstaltung einfügen, z. B. antraege.gruene.de/52bdk")
     return f"{parts.scheme}://{parts.netloc}{parts.path.rstrip('/')}"
 
 
